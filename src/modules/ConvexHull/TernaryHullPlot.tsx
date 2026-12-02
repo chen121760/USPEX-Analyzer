@@ -1,3 +1,4 @@
+import { useHullFilter } from './useHullFilter';
 import { useHullMetric } from './HullMetricContext';
 import { useMemo, useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -100,7 +101,7 @@ export function TernaryHullPlot(props: Props) {
   const marks = ternaryMarkGroups(visible, activeTags, tags, parseEaIds(eaInput), showTags);
   const corners = ternaryViewportVertices(ranges);
   const outline = [...corners, corners[0]];
-  const traces: PlotData = [
+  const sourceTraces: PlotData = [
     { type: 'scatter', mode: 'lines', x: outline.map((v) => v[0]), y: outline.map((v) => v[1]),
       line: { color: pt.structureLineColor, width: 1.5 }, showlegend: false, hoverinfo: 'skip' },
     scatter(unstable, t('hull.unstable'), { size: 5, opacity: 0.6, color: unstable.map((e) => e.structure.fitness),
@@ -121,6 +122,7 @@ export function TernaryHullPlot(props: Props) {
     text: zoomed ? compositionAtTernaryPoint(point).map((n, i) => `${formulaToHtml(model.components[i])} ${(Math.max(0, n) * 100).toFixed(1)}%`).join('\n') : formulaToHtml(model.components[index]),
     showarrow: false, font: { size: zoomed ? 10 : 13, color: pt.annotationColor, weight: 'bold' },
   }));
+  const { traces, keep, panel } = useHullFilter(sourceTraces);
   const layout: PlotLayout = mergePlotViewport({
     autosize: true, font: { ...CHART_FONT, color: pt.legendColor },
     title: { text: `${model.components.map(formulaToHtml).join('-')} ${t('hull.ternaryTitle')}${zoomed ? ` · ${magnification.toFixed(1)}×` : ''}`,
@@ -146,7 +148,7 @@ export function TernaryHullPlot(props: Props) {
     [dx * (ranges.x[1] - ranges.x[0]) * 0.2, dy * (ranges.y[1] - ranges.y[0]) * 0.2])));
   const filename = `${model.components.join('-')}_ternary_hull_${metric.name === 'Fitness' ? 'fitness' : 'Ed'}${fitnessMax.toFixed(3).replace('.', 'p')}`;
   const exportCsv = () => {
-    const { headers, rows } = ternaryExportData(filtered, model.components, model.energyUnit, !!groupMap || structures.some((s) => !!s.groupName), metric.header);
+    const { headers, rows } = ternaryExportData(filtered.filter(entry => keep(entry.structure.id)), model.components, model.energyUnit, !!groupMap || structures.some((s) => !!s.groupName), metric.header);
     downloadCsv(filename, headers, rows);
   };
   const exportImage = () => {
@@ -158,6 +160,7 @@ export function TernaryHullPlot(props: Props) {
   };
 
   return <>
+      {panel}
     <div style={{ ...controlStyle, marginBottom: 12 }}>
       <label htmlFor={`${inputId}-number`} style={{ fontSize: 13 }}>{metric.limitLabel}</label>
       <input type="range" aria-label={metric.limitLabel} min={0} max={model.maxFitness} step="any"

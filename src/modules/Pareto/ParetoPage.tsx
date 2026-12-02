@@ -1,3 +1,5 @@
+import { ChartFilter, useChartFilter } from '@/modules/Filter/ChartFilter';
+import { matchesActiveFilter } from '@/modules/Filter/filterLogic';
 import { useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '@/store/useProjectStore';
@@ -97,8 +99,13 @@ export function ParetoPage() {
     );
   };
 
-  const visibleStructures = structures.filter(s => selectedFronts.has(s.paretoFront)
+  const candidates = structures.filter(s => selectedFronts.has(s.paretoFront)
     && Number.isFinite(valueX(s)) && (!zLabel || Number.isFinite(valueZ(s))) && paretoKey != null && Number.isFinite(s.extraProps?.[paretoKey]));
+  const { groups, tagStates, mode } = useChartFilter('pareto');
+  const active = groups.some(g => g.conditions.length) || Object.keys(tagStates).length > 0;
+  const matches = active ? candidates.filter(s => matchesActiveFilter(s, systemInfo?.elements ?? [], groups, tagStates)) : [];
+  const matchedIds = new Set(matches.map(s => s.id));
+  const visibleStructures = mode === 'exclude' && active ? candidates.filter(s => !matchedIds.has(s.id)) : candidates;
   const traces: PlotlyData[] = [];
 
   if (paretoKey != null) {
@@ -115,7 +122,7 @@ export function ParetoPage() {
         ...coords(pts),
         mode: showLines && !zLabel ? ('markers+lines' as const) : ('markers' as const),
         name: `Front ${front}`,
-        marker: { color, size: 8 },
+        marker: { color, size: mode === 'highlight' && active ? pts.map(s => matchedIds.has(s.id) ? 15 : 8) : 8 },
         line: showLines ? { color, width: 1.5, dash: 'dot' } : undefined,
         text: pts.map(getStructureHoverText),
         hoverinfo: 'text' as const,
@@ -244,6 +251,7 @@ export function ParetoPage() {
         <ExportDataButton onClick={handleExport} />
       </div>
 
+      <ChartFilter page="pareto" matched={matches.length} total={candidates.length} />
       <div className="card" style={{ padding: 0, overflow: 'hidden', marginBottom: 16 }}>
         <PlotFrame
           data={structurePointClick.plotTraces}

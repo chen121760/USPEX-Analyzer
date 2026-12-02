@@ -30,8 +30,9 @@ See [CHANGELOG](CHANGELOG) for version history and the [fix verification report]
 - Data Table — Sortable, searchable table with all structure properties merged from multiple files
 - Convex Hull — Explore binary, ternary, and quaternary phase diagrams, switch between 2D and 3D ternary views, and filter structures by fitness. Zoom into a triangular composition region, pan, return to a previous view, or reset. Inspect stable phases, mark candidates, and export charts and data.
 - **Hull Workshop** — Combine calculation results for the same element system, pressure, and composition blocks. Import the current project, select saved projects, or load a workshop JSON file. Add candidate structures by composition and enthalpy to evaluate their stability; compare the original and expanded hulls as dashed and solid lines. Fixed-composition groups provide relative-energy rankings.
-- Pareto Front — Multi-objective Pareto front visualization (auto-detected)
+- Pareto Front — Automatically display USPEX 26.5 rankings in 2D for two objectives or 3D for three objectives
 - Explorer — Universal scatter plot with color mapping, dual-range slider filter, autoplay, and GIF export
+- **Filter structures（筛选结构）** — In Convex Hull, Pareto Front, or Explorer, add conditions or copy them from the Filter page. Matches are highlighted by default. Choose **Exclude matches** to hide them from the chart and its CSV. Convex Hull keeps the original reference geometry.
 - HV Tracker — On-the-fly Pareto front computation on any two axes with hypervolume-vs-generation convergence tracking
 - Genealogy — View the parent and offspring relationships of any structure
 - Tags — Label structures as Candidate / To Verify / Excluded / custom tags
@@ -92,7 +93,7 @@ The tool auto-detects whether your data comes from USPEX 10.5 (legacy format) or
 | File | Description | When to upload |
 |------|-------------|----------------|
 | `extended_convex_hull` | Convex hull data for variable-composition calculations | Upload for variable-composition searches |
-| `Pareto_ranking` | Ranking results for multi-objective optimization | Upload for multi-objective runs |
+| `Pareto_ranking` or `pareto.tsv` (26.5) | Ranking results for multi-objective optimization | Upload for multi-objective runs |
 | `MLProperties` | ML-predicted properties from elastic-modulus machine-learning models | Upload for `optType 1201–1207` |
 
 ### Notes

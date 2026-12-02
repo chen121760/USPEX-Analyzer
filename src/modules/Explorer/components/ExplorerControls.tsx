@@ -30,11 +30,6 @@ export function ExplorerControls({
   yMin,
   yMax,
   filteredCount,
-  filterTotalCount,
-  focusMode,
-  filterActive,
-  filterMatchedCount,
-  dimOpacity,
   colorDataRange,
   cMin,
   cMax,
@@ -59,8 +54,6 @@ export function ExplorerControls({
   handleExportGif,
   setPlayStep,
   setPlayFps,
-  setFocusMode,
-  setDimOpacity,
 }: {
   t: (k: string, options?: Record<string, unknown>) => string;
   fields: FieldOption[];
@@ -83,11 +76,6 @@ export function ExplorerControls({
   yMin: string;
   yMax: string;
   filteredCount: number;
-  filterTotalCount: number;
-  focusMode: 'off' | 'highlight' | 'dim' | 'hide';
-  filterActive: boolean;
-  filterMatchedCount: number;
-  dimOpacity: number;
   colorDataRange: { min: number; max: number } | null;
   cMin: number | null;
   cMax: number | null;
@@ -112,8 +100,6 @@ export function ExplorerControls({
   handleExportGif: () => void;
   setPlayStep: (value: number) => void;
   setPlayFps: (value: number) => void;
-  setFocusMode: (value: 'off' | 'highlight' | 'dim' | 'hide') => void;
-  setDimOpacity: (value: number) => void;
 }) {
   const selectStyle: React.CSSProperties = {
     padding: '5px 8px',
@@ -253,42 +239,6 @@ export function ExplorerControls({
         <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
           {filteredCount} pts
         </span>
-      </div>
-
-      <div style={{ display: 'flex', gap: 12, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-          {t('explorer.filterEffect')}:
-          <select
-            value={focusMode}
-            disabled={!filterActive}
-            onChange={(e) => setFocusMode(e.target.value as 'off' | 'highlight' | 'dim' | 'hide')}
-            style={{ ...selectStyle, opacity: filterActive ? 1 : 0.55 }}
-          >
-            <option value="off">{t('explorer.filterOff')}</option>
-            <option value="highlight">{t('explorer.filterHighlight')}</option>
-            <option value="dim">{t('explorer.filterDim')}</option>
-            <option value="hide">{t('explorer.filterHide')}</option>
-          </select>
-        </label>
-        <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
-          {filterActive
-            ? t('explorer.filterMatched', { matched: filterMatchedCount, total: filterTotalCount })
-            : t('explorer.filterInactive')}
-        </span>
-        {filterActive && focusMode === 'dim' && (
-          <label style={{ fontSize: 11, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-text-muted)' }}>
-            {t('explorer.dimOpacity')}
-            <input
-              type="range"
-              min={0.01}
-              max={0.3}
-              step={0.01}
-              value={dimOpacity}
-              onChange={(e) => setDimOpacity(Number(e.target.value))}
-            />
-            {dimOpacity.toFixed(2)}
-          </label>
-        )}
       </div>
 
       {colorField && colorField.type === 'numeric' && colorDataRange && (

@@ -540,6 +540,7 @@ function convert2DTrace(
     const hoverText = indexedValue(trace.hovertext, index) ?? label;
     const point: Dict = {
       value: [x[index] ?? index, y[index] ?? null, numericColor?.[index]],
+      ...(Array.isArray(marker.size) ? { symbolSize: marker.size[index] } : {}),
       customdata: customData[index],
       __label: label,
       __text: hoverText,
@@ -767,6 +768,7 @@ function scatter3DSeries(
   const mode = asString(trace.mode);
   const values = x.map((xValue, index) => ({
     value: [xValue, y[index], z[index], colors?.[index]],
+    ...(Array.isArray(marker.size) ? { symbolSize: marker.size[index] } : {}),
     customdata: customData[index],
     __label: indexedValue(trace.text, index),
     __text: indexedValue(trace.hovertext, index) ?? indexedValue(trace.text, index),
