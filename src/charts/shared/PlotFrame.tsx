@@ -133,7 +133,9 @@ export function PlotFrame({
       chart.dispatchAction({ type: 'restore' });
     };
 
+    let hovered3D: { record: Record<string, unknown>; datum: Record<string, unknown> } | null = null;
     const hideHoverLock = () => {
+      hovered3D = null;
       if (hoverLockRef.current) hoverLockRef.current.style.display = 'none';
     };
 
@@ -145,6 +147,11 @@ export function PlotFrame({
         return;
       }
 
+      hovered3D = record.seriesType === 'scatter3D' ? { record, datum } : null;
+      positionLock(record, datum);
+    };
+
+    const positionLock = (record: Record<string, unknown>, datum: Record<string, unknown>) => {
       const pixel = structurePointPixel(chart, record, datum);
       const left = pixel?.[0];
       const top = pixel?.[1];
@@ -181,6 +188,9 @@ export function PlotFrame({
       });
     };
 
+    chart.on('rendered', () => {
+      if (hovered3D) positionLock(hovered3D.record, hovered3D.datum);
+    });
     chart.on('click', handleClick);
     chart.on('datazoom', handleDataZoom);
     chart.on('restore', handleRestore);
@@ -351,6 +361,31 @@ function structurePointPixel(
   const value = Array.isArray(datum.value) ? datum.value : [];
   const x = optionalFinite(value[0]);
   const y = optionalFinite(value[1]);
+
+  if (params.seriesType === 'scatter3D' && seriesIndex !== undefined) {
+    // ECharts GL's Cartesian3D supplies world coordinates and its camera uses
+    // column-major matrices. The GL viewport origin is the bottom left.
+    type Matrix = { array: ArrayLike<number> };
+    type Grid = {
+      dataToPoint: (value: unknown[]) => number[];
+      viewGL: { camera: { viewMatrix: Matrix; projectionMatrix: Matrix };
+        viewport: { x: number; y: number; width: number; height: number } };
+    };
+    const model = (chart as unknown as { getModel(): {
+      getSeriesByIndex(i: number): { coordinateSystem?: Grid } | undefined
+    } }).getModel();
+    const grid = model.getSeriesByIndex(seriesIndex)?.coordinateSystem;
+    if (!grid?.viewGL) return null;
+    const { camera, viewport } = grid.viewGL;
+    let point = [...grid.dataToPoint(value), 1];
+    for (const matrix of [camera.viewMatrix.array, camera.projectionMatrix.array]) {
+      point = [0, 1, 2, 3].map(row => point.reduce((sum, v, col) => sum + matrix[col * 4 + row] * v, 0));
+    }
+    return [
+      viewport.x + (1 + point[0] / point[3]) * viewport.width / 2,
+      chart.getHeight() - viewport.y - (1 + point[1] / point[3]) * viewport.height / 2,
+    ];
+  }
 
   if (seriesIndex !== undefined && x !== undefined && y !== undefined) {
     try {

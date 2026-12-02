@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUIStore } from '@/store/useUIStore';
 import { useChartSettingsStore } from '@/store/useChartSettingsStore';
-import { useFilterStore } from '@/store/useFilterStore';
+import { ChartFilter, useChartFilter } from '@/modules/Filter/ChartFilter';
 import { useThemeStore } from '@/theme/themeStore';
 import { useMarkStore } from '@/store/useMarkStore';
 import { formulaToHtml } from '@/parsers/compositionUtils';
@@ -188,12 +188,9 @@ export function ExplorerPage() {
   const setAxisRange     = useProjectStore((s) => s.setExplorerAxisRange);
   const axisLabels       = useProjectStore((s) => s.explorerAxisLabels);
   const setAxisLabel     = useProjectStore((s) => s.setExplorerAxisLabel);
-  const focusMode        = useChartSettingsStore((s) => s.explorerFocusMode);
-  const setFocusMode     = useChartSettingsStore((s) => s.setExplorerFocusMode);
+  const {mode: focusMode, groups: filterGroups, tagStates: filterTagStates} = useChartFilter('explorer');
   const dimOpacity       = useChartSettingsStore((s) => s.explorerDimOpacity);
   const setDimOpacity    = useChartSettingsStore((s) => s.setExplorerDimOpacity);
-  const filterGroups     = useFilterStore((s) => s.filterConditionGroups);
-  const filterTagStates  = useFilterStore((s) => s.filterTagStates);
 
   const numericFields = fields.filter((field) => field.type === 'numeric');
   const xField = numericFields.find((f) => f.key === xKey) ?? numericFields[0] ?? fields[0];
@@ -343,7 +340,7 @@ export function ExplorerPage() {
   const displayedData = useMemo(
     () => effectiveFocusMode === 'hide'
       ? filteredData.filter((structure) => focusMatches.has(structure.id))
-      : filteredData,
+      : effectiveFocusMode === 'exclude' ? filteredData.filter(s => !focusMatches.has(s.id)) : filteredData,
     [filteredData, effectiveFocusMode, focusMatches],
   );
 
@@ -417,19 +414,9 @@ export function ExplorerPage() {
     }
 
     if (effectiveFocusMode === 'highlight') {
-      const matches = displayedData.filter((s) => focusMatches.has(s.id));
-      if (matches.length > 0) {
-        result.push({
-          ...common(matches),
-          name: t('explorer.filterHighlight'),
-          marker: {
-            color: '#f59e0b',
-            symbol: 'diamond',
-            size: dimension === '3d' ? 9 : 11,
-            opacity: 0.95,
-            line: { color: '#ffffff', width: 1 },
-          },
-        });
+      for (const trace of result) {
+        const size = trace.marker.size;
+        trace.marker.size = trace.customdata.map((id: number) => focusMatches.has(id) ? size + 7 : size);
       }
     }
     return result;
@@ -545,6 +532,7 @@ export function ExplorerPage() {
             if (!validPlotStructure(s, [xField, yField, ...(dimension === '3d' ? [zField] : [])])) return false;
             const color = colorField?.accessor(s);
             if (typeof color !== 'number' || !Number.isFinite(color) || color < fixedLow || color > hi) return false;
+            if (effectiveFocusMode === 'exclude' && focusMatches.has(s.id)) return false;
             if (effectiveFocusMode === 'hide' && !focusMatches.has(s.id)) return false;
             return true;
           });
@@ -731,6 +719,20 @@ export function ExplorerPage() {
         <ExportDataButton onClick={handleExportData} />
       </div>
 
+      <ChartFilter page="explorer" matched={filteredData.filter(s => focusMatches.has(s.id)).length} total={filteredData.length}>
+        {focusMode === 'dim' && (<label style={{ fontSize: 11, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-text-muted)' }}>
+            {t('explorer.dimOpacity')}
+            <input
+              type="range"
+              min={0.01}
+              max={0.3}
+              step={0.01}
+              value={dimOpacity}
+              onChange={(e) => setDimOpacity(Number(e.target.value))}
+            />
+            {dimOpacity.toFixed(2)}
+          </label>)}
+      </ChartFilter>
       <ExplorerControls
         t={t}
         fields={fields}
@@ -753,11 +755,6 @@ export function ExplorerPage() {
         yMin={yMin}
         yMax={yMax}
         filteredCount={displayedData.length}
-        filterTotalCount={filteredData.length}
-        focusMode={focusMode}
-        filterActive={filterActive}
-        filterMatchedCount={focusMatches.size}
-        dimOpacity={dimOpacity}
         colorDataRange={colorDataRange}
         cMin={cMin}
         cMax={cMax}
@@ -782,8 +779,6 @@ export function ExplorerPage() {
         handleExportGif={handleExportGif}
         setPlayStep={setPlayStep}
         setPlayFps={setPlayFps}
-        setFocusMode={setFocusMode}
-        setDimOpacity={setDimOpacity}
       />
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap', alignItems: 'center' }}>

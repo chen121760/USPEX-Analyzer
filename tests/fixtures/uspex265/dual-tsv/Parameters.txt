@@ -1,0 +1,3606 @@
+{
+ "atomic_engine": {
+  "algorithm": {
+   "algorithm_initialization": {
+    "population_property_initializers": [
+     {
+      "name": "InitializeInitialPopulationSizeTarget",
+      "parameter_name": "initial_population_size",
+      "property_to_initialize": "initial_population_size_target",
+      "type": "offspring_counts_planner"
+     },
+     {
+      "name": "InitializePopulationSizeTarget",
+      "parameter_name": "population_size",
+      "property_to_initialize": "population_size_target",
+      "type": "offspring_counts_planner"
+     },
+     {
+      "name": "InitializeRandsymBlockVolumes",
+      "property_to_initialize": "randsym_block_volumes",
+      "type": "search_space_block_volumes"
+     },
+     {
+      "name": "InitializePyxtalBlockVolumes",
+      "property_to_initialize": "pyxtal_block_volumes",
+      "type": "search_space_block_volumes"
+     },
+     {
+      "name": "InitializeGenerationBaseBlockVolumes",
+      "property_to_initialize": "generation_base_block_volumes",
+      "type": "search_space_block_volumes"
+     },
+     {
+      "name": "InitializeGenerationTargetComponentCenterMinDistances",
+      "property_to_initialize": "generation_target_component_center_min_distances",
+      "type": "component_center_min_distances"
+     },
+     {
+      "name": "InitializeRandsymZahraTargetComponentCenterMinDistances",
+      "property_to_initialize": "randsym_zahra_target_component_center_min_distances",
+      "type": "component_center_min_distances"
+     },
+     {
+      "name": "InitializeRandsymMolCentersTargetComponentCenterMinDistances",
+      "property_to_initialize": "randsym_mol_centers_target_component_center_min_distances",
+      "type": "component_center_min_distances"
+     }
+    ]
+   },
+   "algorithm_stages": [
+    {
+     "name": "NEW GENERATION CREATION",
+     "type": "NEW_GENERATION_CREATION"
+    },
+    {
+     "name": "RELAXATION",
+     "type": "RELAXATION"
+    },
+    {
+     "name": "PROPERTIES CALCULATION",
+     "type": "PROPERTIES_CALCULATION"
+    },
+    {
+     "name": "RESULTS PRINTING",
+     "type": "RESULTS_PRINTING"
+    },
+    {
+     "name": "CALCULATION CLEANUP",
+     "type": "CALCULATION_CLEANUP"
+    }
+   ],
+   "algorithm_stopping": {
+    "algorithm_stopper": {
+     "implementation": "at_least_one_criterion"
+    },
+    "stopping_criteria": [
+     {
+      "max_generations": 1,
+      "name": "reach_max_generations",
+      "type": "reach_max_generations"
+     },
+     {
+      "energy_per_atom": "energy_per_atom",
+      "energy_per_atom_delta": 0.001,
+      "name": "best_envelope_not_changes",
+      "num_blocks": "num_blocks",
+      "num_generations": 10,
+      "property": "best_systems_each_generation",
+      "type": "best_envelope_not_changes"
+     }
+    ]
+   }
+  },
+  "global_parameters": {
+   "temp_calc_folder": "CalculationTemp"
+  },
+  "job_execution": {
+   "cpu_allocators": [
+    {
+     "name": "relaxation_cpus",
+     "type": "cpu_set"
+    }
+   ],
+   "execution_bindings": [
+    {
+     "command": "\"/home/jwchen/.cache/uspex_sfx/645341ece33c335fe0e37634b6505d5bb691150035473712af7950b756d1c89d/uspex_core/app/external/relaxation/ase_binary/relaxation\"",
+     "cores_per_job": 2,
+     "cpu_allocator": "relaxation_cpus",
+     "job_launcher": "relaxation_launcher",
+     "name": "launcher1"
+    }
+   ],
+   "job_launchers": [
+    {
+     "name": "relaxation_launcher",
+     "type": "local_process"
+    }
+   ],
+   "scheduler_strategies": [
+    {
+     "command_timeout_seconds": 30.0,
+     "name": "slurm",
+     "type": "slurm"
+    },
+    {
+     "command_timeout_seconds": 30.0,
+     "name": "pbs",
+     "type": "pbs"
+    }
+   ]
+  },
+  "properties_calculation": {
+   "calculators": [
+    {
+     "name": "CopyFromRelaxation",
+     "properties_to_copy": [
+      "structure",
+      "energy"
+     ],
+     "relaxation_step": 1,
+     "subtype": "copy_from_relaxation",
+     "type": "general_calculator"
+    },
+    {
+     "checked_properties": [
+      "structure",
+      "energy"
+     ],
+     "name": "TakeSuccessfulRelaxations",
+     "subtype": "take_successful_relaxations",
+     "system_list": "last_generation",
+     "system_list_to_write": "last_generation_success_relax",
+     "type": "update_system_list"
+    },
+    {
+     "name": "apply_system_checkers",
+     "subtype": "filter",
+     "system_checker": "system_check1",
+     "system_list": "last_generation_success_relax",
+     "system_list_to_write": "last_generation_good",
+     "type": "update_system_list"
+    },
+    {
+     "excluded_system_list": "last_generation_good",
+     "name": "FindRejectedSystems",
+     "subtype": "system_list_difference",
+     "system_list": "last_generation_success_relax",
+     "system_list_to_write": "last_generation_rejected",
+     "type": "update_system_list"
+    },
+    {
+     "name": "FindSystemListLength",
+     "property_to_write": "population_size_generated",
+     "subtype": "find_system_list_length",
+     "system_list": "last_generation",
+     "type": "calculate_population_property"
+    },
+    {
+     "name": "FindSystemListLength",
+     "property_to_write": "population_size_relaxed",
+     "subtype": "find_system_list_length",
+     "system_list": "last_generation_good",
+     "type": "calculate_population_property"
+    },
+    {
+     "name": "AddValue",
+     "property": "population_size_generated",
+     "property_to_update": "population_size_generated_each_gen",
+     "subtype": "add_value",
+     "type": "calculate_generation_property"
+    },
+    {
+     "name": "AddValue",
+     "property": "population_size_relaxed",
+     "property_to_update": "population_size_relaxed_each_gen",
+     "subtype": "add_value",
+     "type": "calculate_generation_property"
+    },
+    {
+     "name": "AddGeneratorOffspringPlanned",
+     "property": "generator_offspring_planned",
+     "property_to_update": "generator_offspring_planned_each_gen",
+     "subtype": "add_value",
+     "type": "calculate_generation_property"
+    },
+    {
+     "name": "AddGeneratorOffspringActual",
+     "property": "generator_offspring_actual",
+     "property_to_update": "generator_offspring_actual_each_gen",
+     "subtype": "add_value",
+     "type": "calculate_generation_property"
+    },
+    {
+     "name": "FindStructureParameters",
+     "subtype": "find_structure_parameters",
+     "symprec": 0.01,
+     "systems_for_update": "last_generation_good",
+     "type": "general_calculator"
+    },
+    {
+     "name": "CalculateVacuumFreeCellVolume",
+     "orthogonality_tolerance": 1e-08,
+     "property_to_write": "vacuum_free_cell_volume",
+     "structure": "structure",
+     "subtype": "calculate_vacuum_free_cell_volume",
+     "systems_for_update": "last_generation_good",
+     "type": "calculate_system_property"
+    },
+    {
+     "name": "FindNumBlocks",
+     "property_to_write": "num_blocks",
+     "subtype": "find_num_blocks",
+     "systems_for_update": "last_generation_good",
+     "type": "calculate_system_property"
+    },
+    {
+     "name": "CalculateEnergyPerAtom",
+     "property1": "energy",
+     "property2": "total_atoms",
+     "property_to_write": "energy_per_atom",
+     "subtype": "divide",
+     "systems_for_update": "last_generation_good",
+     "type": "calculate_system_property"
+    },
+    {
+     "name": "CalculateVolumePerAtom",
+     "property1": "cell_volume",
+     "property2": "total_atoms",
+     "property_to_write": "volume_per_atom",
+     "subtype": "divide",
+     "systems_for_update": "last_generation_good",
+     "type": "calculate_system_property"
+    },
+    {
+     "name": "MergeTwoLists",
+     "subtype": "merge_two_lists",
+     "system_list1": "all_systems_good",
+     "system_list2": "last_generation_good",
+     "system_list_to_write": "all_systems_good_merged",
+     "type": "update_system_list"
+    },
+    {
+     "name": "PublishAllSystemsGood",
+     "subtype": "snapshot_system_list",
+     "system_list": "all_systems_good_merged",
+     "system_list_to_write": "all_systems_good",
+     "type": "update_system_list"
+    },
+    {
+     "atom_fingerprints_to_write": "atom_fingerprints_oganov_valle",
+     "average_order_to_write": "a_order",
+     "component_order_to_write": "component_order",
+     "fing_to_write": "oganov_valle",
+     "fingerprint_properties_service": "oganov_valle",
+     "name": "CalculateFpProperties",
+     "order_to_write": "order",
+     "quasi_entropy_to_write": "quasi_entropy",
+     "structure_order_to_write": "s_order",
+     "structure_order_volume": "vacuum_free_cell_volume",
+     "subtype": "calculate_fp_properties_oganov_valle_universal",
+     "systems_for_update": "last_generation_good",
+     "type": "general_calculator"
+    },
+    {
+     "energy": "energy",
+     "name": "CalculateFormationEnergy",
+     "num_blocks": "num_blocks",
+     "property_to_write": "formation_energy",
+     "subtype": "calculate_formation_energies",
+     "systems_for_update": "all_systems_good",
+     "type": "general_calculator"
+    },
+    {
+     "envelope_model": "best_envelope",
+     "envelope_service": "best_envelope",
+     "name": "ExtractBestEnvelopeSystems",
+     "subtype": "extract_best_envelope_systems",
+     "system_list_to_write": "best_envelope_systems_before_update",
+     "type": "update_system_list"
+    },
+    {
+     "name": "PrepareBestEnvelopeSystems",
+     "subtype": "merge_two_lists",
+     "system_list1": "best_envelope_systems_before_update",
+     "system_list2": "last_generation_good",
+     "system_list_to_write": "potential_best_envelope_systems",
+     "type": "update_system_list"
+    },
+    {
+     "envelope_model_to_write": "best_envelope",
+     "envelope_service": "best_envelope",
+     "name": "CalculateBestEnvelope",
+     "num_blocks": "num_blocks",
+     "subtype": "calculate_best_envelope",
+     "system_list": "potential_best_envelope_systems",
+     "type": "calculate_population_property",
+     "value": "energy"
+    },
+    {
+     "envelope_model": "best_envelope",
+     "envelope_service": "best_envelope",
+     "name": "ExtractBestEnvelopeSystems",
+     "subtype": "extract_best_envelope_systems",
+     "system_list_to_write": "best_envelope_systems",
+     "type": "update_system_list"
+    },
+    {
+     "envelope_model": "best_envelope",
+     "envelope_service": "best_envelope",
+     "name": "CalculateHeightAboveBestEnvelope",
+     "num_blocks": "num_blocks",
+     "property_to_write": "e_above_hull",
+     "subtype": "calculate_height_above_best_envelope",
+     "systems_for_update": "all_systems_good",
+     "type": "calculate_system_property",
+     "value": "energy"
+    },
+    {
+     "comparator_revision": "duplicate_check_current-v1",
+     "comparison_cache_mb": 512,
+     "comparison_cache_memory_fraction": 0.5,
+     "current_systems": "last_generation_good",
+     "current_unique_systems": "last_generation_unique",
+     "duplicate_check": "duplicate_check_crystal",
+     "merged_unique_systems": "all_systems_unique_merged",
+     "name": "UpdateDuplicateRelations",
+     "previous_unique_systems": "all_systems_unique",
+     "primary_property": "e_above_hull",
+     "refresh_mode": "preserve_best",
+     "relations": "duplicate_relations",
+     "secondary_property": "energy_per_atom",
+     "subtype": "update_duplicate_relations",
+     "type": "general_calculator"
+    },
+    {
+     "name": "PublishAllSystemsUnique",
+     "subtype": "snapshot_system_list",
+     "system_list": "all_systems_unique_merged",
+     "system_list_to_write": "all_systems_unique",
+     "type": "update_system_list"
+    },
+    {
+     "name": "MergeTwoLists",
+     "subtype": "merge_two_lists",
+     "system_list1": "best_systems",
+     "system_list2": "best_envelope_systems",
+     "system_list_to_write": "best_systems_merged",
+     "type": "update_system_list"
+    },
+    {
+     "name": "PublishBestSystems",
+     "subtype": "snapshot_system_list",
+     "system_list": "best_systems_merged",
+     "system_list_to_write": "best_systems",
+     "type": "update_system_list"
+    },
+    {
+     "name": "UpdateBestSystemsEachGeneration",
+     "property_to_update": "best_systems_each_generation",
+     "subtype": "add_systems",
+     "system_list": "best_envelope_systems",
+     "type": "calculate_generation_property"
+    },
+    {
+     "name": "Sort",
+     "secondary_sorting_property": "energy_per_atom",
+     "sorting_property": "e_above_hull",
+     "subtype": "sort",
+     "system_list": "last_generation_unique",
+     "system_list_to_write": "last_generation_sorted_unique",
+     "type": "update_system_list"
+    },
+    {
+     "name": "Sort",
+     "secondary_sorting_property": "energy_per_atom",
+     "sorting_property": "e_above_hull",
+     "subtype": "sort",
+     "system_list": "all_systems_unique",
+     "system_list_to_write": "all_systems_sorted_unique",
+     "type": "update_system_list"
+    },
+    {
+     "fitness": "e_above_hull",
+     "name": "CalculateCorrelationCoefficient",
+     "order": "order",
+     "property_to_write": "correlation_coefficient",
+     "subtype": "calculate_correlation_coefficient",
+     "system_list": "last_generation_good",
+     "type": "calculate_population_property"
+    },
+    {
+     "name": "AddValue",
+     "property": "correlation_coefficient",
+     "property_to_update": "correlation_coefficient_each_gen",
+     "subtype": "add_value",
+     "type": "calculate_generation_property"
+    },
+    {
+     "collection": "pareto",
+     "duplicate_relations": "duplicate_relations",
+     "generation": "generation_count",
+     "name": "CalculateGlobalPareto",
+     "objectives": [
+      {
+       "direction": "min",
+       "property": "e_above_hull"
+      },
+      {
+       "direction": "max",
+       "property": "density"
+      }
+     ],
+     "subtype": "calculate_global_pareto",
+     "systems_for_update": "all_systems_good",
+     "type": "general_calculator"
+    },
+    {
+     "collection": "pareto",
+     "name": "CalculateParetoOptProperty",
+     "property_to_write": "opt_property",
+     "subtype": "calculate_pareto_opt_property",
+     "systems_for_update": "all_systems_good",
+     "type": "calculate_system_property"
+    },
+    {
+     "name": "SortByOptProperty",
+     "sorting_property": "opt_property",
+     "subtype": "sort",
+     "system_list": "all_systems_unique",
+     "system_list_to_write": "unique_opt_property_sorted",
+     "type": "update_system_list"
+    },
+    {
+     "name": "CalculateRelaxedBlockVolumes",
+     "num_blocks": "num_blocks",
+     "property_to_write": "relaxed_block_volumes",
+     "structure_volume": "vacuum_free_cell_volume",
+     "subtype": "calculate_relaxed_block_volumes",
+     "system_list": "all_systems_good",
+     "type": "calculate_population_property"
+    },
+    {
+     "name": "SnapshotBlockVolumesBefore37",
+     "snapshots": [
+      {
+       "source": "randsym_block_volumes",
+       "target": "volume_snapshot_37_0_block_volumes"
+      },
+      {
+       "source": "pyxtal_block_volumes",
+       "target": "volume_snapshot_37_1_block_volumes"
+      }
+     ],
+     "subtype": "snapshot_block_volumes",
+     "type": "general_calculator"
+    },
+    {
+     "components": {
+      "block_volume_updaters": [
+       {
+        "name": "UpdateRandsymBlockVolumesAfterRelaxation",
+        "previous_block_volumes": "volume_snapshot_37_0_block_volumes",
+        "property_to_write": "randsym_block_volumes",
+        "relaxed_block_volumes": "relaxed_block_volumes",
+        "relaxed_volumes_weight": 1.0,
+        "type": "smoothed"
+       },
+       {
+        "name": "UpdatePyxtalBlockVolumesAfterRelaxation",
+        "previous_block_volumes": "volume_snapshot_37_1_block_volumes",
+        "property_to_write": "pyxtal_block_volumes",
+        "relaxed_block_volumes": "relaxed_block_volumes",
+        "relaxed_volumes_weight": 1.0,
+        "type": "smoothed"
+       }
+      ]
+     },
+     "name": "UpdateBlockVolumesAfterRelaxation",
+     "subtype": "update_block_volumes_after_relaxation",
+     "type": "general_calculator"
+    },
+    {
+     "name": "SnapshotBlockVolumesBefore38",
+     "snapshots": [
+      {
+       "source": "generation_base_block_volumes",
+       "target": "volume_snapshot_38_0_block_volumes"
+      }
+     ],
+     "subtype": "snapshot_block_volumes",
+     "type": "general_calculator"
+    },
+    {
+     "name": "CalculateGenerationBaseBlockVolumes",
+     "previous_generation_base_block_volumes": "volume_snapshot_38_0_block_volumes",
+     "property_to_write": "generation_base_block_volumes",
+     "relaxed_block_volumes": "relaxed_block_volumes",
+     "relaxed_volumes_weight": 1.0,
+     "subtype": "calculate_atomic_generation_base_block_volumes",
+     "type": "calculate_population_property"
+    },
+    {
+     "adaptive_generators": [
+      "RandSym",
+      "RandSymParallel",
+      "RandTop",
+      "RandTopParallel",
+      "Pyxtal",
+      "PyxtalParallel",
+      "SimpleRand",
+      "SimpleMutation",
+      "Mutation",
+      "Rotation",
+      "LatMutation",
+      "CoordMutation",
+      "SoftMutation",
+      "Permutation",
+      "Transmutation",
+      "Heredity"
+     ],
+     "best_frac": 0.6,
+     "current_generation_good": "last_generation_good",
+     "duplicate_relations": "duplicate_relations",
+     "fitness": "opt_property",
+     "full_current_generation": "last_generation",
+     "generation": "generation",
+     "history": "previous_generation",
+     "name": "LastGenerationAutoFracBestNewUnique",
+     "normal_generators": [
+      "PyxtalFirstGen",
+      "PyxtalFirstGenParallel",
+      "RandSymFirstGen",
+      "RandSymFirstGenParallel",
+      "RandTopFirstGen",
+      "RandTopFirstGenParallel",
+      "SimpleRandFirstGen",
+      "DAICSFirstGen",
+      "Pyxtal",
+      "PyxtalParallel",
+      "RandSym",
+      "RandSymParallel",
+      "RandTop",
+      "RandTopParallel",
+      "SimpleRand",
+      "DAICS",
+      "SimpleMutation",
+      "Mutation",
+      "Rotation",
+      "LatMutation",
+      "CoordMutation",
+      "SoftMutation",
+      "Permutation",
+      "Transmutation",
+      "Heredity"
+     ],
+     "origin": "origin",
+     "planned_counts": "generator_offspring_planned",
+     "selection": 2,
+     "subtype": "last_generation_autofrac_best_new_unique",
+     "system_list_to_write": "last_generation_autofrac_best_nonrepeated",
+     "type": "update_system_list"
+    },
+    {
+     "best_envelope_systems": "best_envelope_systems",
+     "components": [
+      {
+       "quota_system_list": "last_generation",
+       "source": "prepared",
+       "system_list": "last_generation_good",
+       "type": "current_generation"
+      },
+      {
+       "best_frac": 0.6,
+       "do_fing": 1,
+       "dynamical_best_hm": 2,
+       "fingerprint": "oganov_valle",
+       "keep_best": 0.15,
+       "population_size_target": "population_size_target",
+       "tolerance_best_hm": 0.02,
+       "type": "keep_best_and_diverse"
+      },
+      {
+       "source": "previous_preparation",
+       "type": "convex_hull"
+      }
+     ],
+     "generation": "generation_count",
+     "name": "CalculatePoolPreparation",
+     "opt_property": "opt_property",
+     "previous_preparation": "pool_preparation",
+     "property_to_write": "pool_preparation_pending",
+     "relations": "duplicate_relations",
+     "subtype": "calculate_pool_preparation",
+     "type": "calculate_population_property"
+    },
+    {
+     "name": "CopyPoolPreparation",
+     "property": "pool_preparation_pending",
+     "property_to_write": "pool_preparation",
+     "subtype": "copy_pool_preparation",
+     "type": "calculate_population_property"
+    },
+    {
+     "best_frac_pool": 0.6,
+     "name": "CalculatePoolSystemsAfterBestFrac",
+     "pool_preparation": "pool_preparation",
+     "subtype": "calculate_pool_systems_after_best_frac",
+     "system_list_to_write": "pool_systems_after_best_frac",
+     "type": "update_system_list"
+    },
+    {
+     "envelope_model": "best_envelope",
+     "envelope_service": "best_envelope",
+     "height_energy_basis": "total",
+     "name": "CalculateRejectedSystemProperties",
+     "subtype": "calculate_rejected_system_properties",
+     "systems_for_update": "last_generation_rejected",
+     "type": "general_calculator"
+    }
+   ]
+  },
+  "results_printing": {
+   "printers": [
+    {
+     "filename": "Individuals_all",
+     "properties": [
+      "generation",
+      "number",
+      "energy",
+      "energy_per_atom",
+      "num_atoms_all",
+      "expected_origin",
+      "origin",
+      "parents"
+     ],
+     "subtype": "resizable_properties_appender",
+     "system_list": "last_generation",
+     "type": "rewrite"
+    },
+    {
+     "filename": "Individuals",
+     "precision": 3,
+     "properties": [
+      "generation",
+      "number",
+      "num_atoms_all",
+      "energy",
+      "cell_volume",
+      "space_group",
+      "origin",
+      "parents",
+      "e_above_hull",
+      "opt_property",
+      "quasi_entropy",
+      "a_order",
+      "s_order"
+     ],
+     "subtype": "resizable_properties_appender",
+     "system_list": "last_generation_good",
+     "type": "rewrite"
+    },
+    {
+     "filename": "Individuals_extended",
+     "properties": [
+      "generation",
+      "number",
+      "energy",
+      "energy_per_atom",
+      "num_blocks",
+      "structural_units_names",
+      "num_structural_units",
+      "atom_types",
+      "num_atoms_all",
+      "total_atoms",
+      "full_formula",
+      "stoichiometric_formula",
+      "cell_volume",
+      "density",
+      "space_group_symbol",
+      "space_group",
+      "expected_origin",
+      "origin",
+      "parents",
+      "formation_energy",
+      "e_above_hull",
+      "opt_property",
+      "quasi_entropy",
+      "a_order",
+      "s_order"
+     ],
+     "subtype": "resizable_properties_appender",
+     "system_list": "last_generation_good",
+     "type": "rewrite"
+    },
+    {
+     "comment_properties": [
+      "number",
+      "energy",
+      "e_above_hull",
+      "opt_property"
+     ],
+     "filename": "gatheredPOSCARS",
+     "format": "poscar",
+     "subtype": "structures",
+     "system_list": "last_generation_good",
+     "type": "append"
+    },
+    {
+     "comment_properties": [
+      "number"
+     ],
+     "filename": "gatheredPOSCARS_unrelaxed_all",
+     "format": "poscar",
+     "structure_property": "initial_structure",
+     "subtype": "structures",
+     "system_list": "last_generation",
+     "type": "append"
+    },
+    {
+     "comment_properties": [
+      "number"
+     ],
+     "filename": "gatheredPOSCARS_unrelaxed",
+     "format": "poscar",
+     "structure_property": "initial_structure",
+     "subtype": "structures",
+     "system_list": "last_generation_good",
+     "type": "append"
+    },
+    {
+     "filename": "extended_convex_hull",
+     "properties": [
+      "generation",
+      "number",
+      "num_atoms_all",
+      "energy",
+      "cell_volume",
+      "origin",
+      "e_above_hull",
+      "opt_property",
+      "space_group"
+     ],
+     "subtype": "properties",
+     "system_list": "all_systems_sorted_unique",
+     "type": "rewrite"
+    },
+    {
+     "comment_properties": [
+      "number",
+      "energy",
+      "e_above_hull",
+      "opt_property"
+     ],
+     "filename": "extended_convex_hull_POSCARS",
+     "format": "poscar",
+     "subtype": "structures",
+     "system_list": "all_systems_sorted_unique",
+     "type": "rewrite"
+    },
+    {
+     "filename": "goodStructures",
+     "properties": [
+      "generation",
+      "number",
+      "num_atoms_all",
+      "energy",
+      "cell_volume",
+      "origin",
+      "e_above_hull",
+      "opt_property",
+      "space_group"
+     ],
+     "subtype": "properties",
+     "system_list": "unique_opt_property_sorted",
+     "type": "rewrite"
+    },
+    {
+     "comment_properties": [
+      "number",
+      "energy",
+      "e_above_hull",
+      "opt_property"
+     ],
+     "filename": "goodStructures_POSCARS",
+     "format": "poscar",
+     "subtype": "structures",
+     "system_list": "unique_opt_property_sorted",
+     "type": "rewrite"
+    },
+    {
+     "filename": "best_structure",
+     "properties": [
+      "generation",
+      "number",
+      "num_atoms_all",
+      "energy",
+      "origin",
+      "parents",
+      "e_above_hull",
+      "opt_property"
+     ],
+     "subtype": "properties",
+     "system_list": "best_envelope_systems",
+     "type": "rewrite"
+    },
+    {
+     "comment_properties": [
+      "number",
+      "energy",
+      "e_above_hull",
+      "opt_property"
+     ],
+     "filename": "best_structure_POSCAR",
+     "format": "poscar",
+     "subtype": "structures",
+     "system_list": "best_envelope_systems",
+     "type": "rewrite"
+    },
+    {
+     "filename": "BESTIndividuals",
+     "generation_system_property": "best_systems_each_generation",
+     "header_lines": [
+      "Best-envelope history: accumulated results at the end of each generation.",
+      "Each envelope contains the structure with the lowest energy per block for each stoichiometry."
+     ],
+     "subtype": "properties_by_generations",
+     "system_properties": [
+      "number",
+      "num_blocks",
+      "num_atoms_all",
+      "energy",
+      "space_group",
+      "expected_origin",
+      "origin",
+      "parents"
+     ],
+     "type": "rewrite"
+    },
+    {
+     "comment_properties": [
+      "generation",
+      "number",
+      "energy"
+     ],
+     "filename": "BESTgatheredPOSCARS",
+     "format": "poscar",
+     "generation_system_property": "best_systems_each_generation",
+     "structure_property": "structure",
+     "subtype": "structures_by_generations",
+     "type": "rewrite"
+    },
+    {
+     "filename": "generation_properties",
+     "generation_properties": [
+      "population_size_generated_each_gen",
+      "population_size_relaxed_each_gen",
+      "correlation_coefficient_each_gen"
+     ],
+     "subtype": "generation_properties",
+     "type": "rewrite"
+    },
+    {
+     "actual_filename": "generator_offspring_actual",
+     "actual_property": "generator_offspring_actual_each_gen",
+     "out_dpi": 200,
+     "out_formats": [
+      "png"
+     ],
+     "planned_filename": "generator_offspring_planned",
+     "planned_property": "generator_offspring_planned_each_gen",
+     "subtype": "generator_offspring",
+     "type": "plot"
+    },
+    {
+     "filename": "groups_of_duplicates.png",
+     "height": "e_above_hull",
+     "height_label": "e_above_hull, eV/block",
+     "out_dpi": 200,
+     "relations": "duplicate_relations",
+     "subtype": "duplicate_relations",
+     "type": "plot"
+    },
+    {
+     "filename": "enthalpies_nospace.dat",
+     "precision": 3,
+     "subtype": "enthalpies_nospace",
+     "system_list": "last_generation_good",
+     "type": "append"
+    },
+    {
+     "filename": "enthalpies_complete.dat",
+     "n_steps": 1,
+     "precision": 3,
+     "subtype": "enthalpies_complete",
+     "system_list": "last_generation_good",
+     "type": "append"
+    },
+    {
+     "n_steps": 1,
+     "out_dpi": 200,
+     "subtype": "enthalpy_series",
+     "system_list": "all_systems_sorted_unique",
+     "type": "plot"
+    },
+    {
+     "best_envelope": "best_envelope",
+     "fitness_cutoff": 0.5,
+     "subtype": "convex_hull",
+     "system_list": "all_systems_good",
+     "type": "plot"
+    },
+    {
+     "collection": "pareto",
+     "derived_objective_labels": [
+      "e_above_hull, eV/block",
+      "density, g/cm\u00b3"
+     ],
+     "filename": "pareto.png",
+     "highlight_fronts": 5,
+     "out_dpi": 200,
+     "subtype": "pareto",
+     "type": "plot"
+    },
+    {
+     "collection": "pareto",
+     "derived_objective_labels": [
+      "e_above_hull, eV/block",
+      "density, g/cm\u00b3"
+     ],
+     "filename": "Pareto_ranking",
+     "format": "text",
+     "subtype": "pareto",
+     "type": "rewrite"
+    },
+    {
+     "collection": "pareto",
+     "derived_objective_labels": [
+      "e_above_hull, eV/block",
+      "density, g/cm\u00b3"
+     ],
+     "filename": "pareto.tsv",
+     "format": "tsv",
+     "subtype": "pareto",
+     "type": "rewrite"
+    }
+   ]
+  },
+  "search_space": {
+   "compositional_space": {
+    "actual_type": "fixed_composition",
+    "max_units": 8,
+    "min_units": 8,
+    "num_units": [
+     8
+    ],
+    "structural_units": [
+     {
+      "name": "Si",
+      "type": "atom"
+     }
+    ],
+    "type": "fixed_composition"
+   },
+   "dimension": 3,
+   "environment": null,
+   "pbc": [
+    true,
+    true,
+    true
+   ]
+  },
+  "structure_generation": {
+   "block_volumes_to_log": [
+    "relaxed_block_volumes",
+    "randsym_block_volumes",
+    "pyxtal_block_volumes",
+    "generation_base_block_volumes"
+   ],
+   "composition_structure_creators": [
+    {
+     "name": "simple_random",
+     "system_type": "common",
+     "type": "simple_random",
+     "unit_type": "common"
+    },
+    {
+     "max_cell_aspect": 5.0,
+     "max_split_cell_deleted_fraction": 0.2,
+     "min_atoms_split_cell": 10,
+     "name": "randsym",
+     "split_cell_mode": 1,
+     "split_into": [],
+     "sym_coef": 1.0,
+     "system_type": "crystal",
+     "type": "randsym",
+     "unit_type": "atomic"
+    },
+    {
+     "name": "randtop",
+     "sym_coef": 1.0,
+     "system_type": "crystal",
+     "type": "randtop",
+     "unit_type": "atomic"
+    },
+    {
+     "max_cell_aspect": 5.0,
+     "max_pyxtal_attempts": 33,
+     "max_split_cell_deleted_fraction": 0.2,
+     "min_atoms_split_cell": 10,
+     "name": "pyxtal",
+     "pyxtal_inner_max_count": 10,
+     "pyxtal_wall_time_limit_seconds": 30.0,
+     "split_cell_mode": 1,
+     "split_into": [],
+     "system_type": "crystal",
+     "type": "pyxtal",
+     "unit_type": "atomic"
+    },
+    {
+     "name": "pyxtal_legacy",
+     "system_type": "crystal",
+     "type": "pyxtal_legacy",
+     "unit_type": "atomic"
+    },
+    {
+     "composition_check_mode": 0,
+     "name": "daics",
+     "system_type": "crystal",
+     "type": "daics",
+     "unit_type": "atomic"
+    },
+    {
+     "core_atom_types": [],
+     "core_generation_attempts_per_scaling": 1,
+     "core_generator_type": "pyxtal_simple",
+     "core_min_distance_scaling": 0.9,
+     "core_min_distance_scaling_decay": 0.9,
+     "core_min_distance_scaling_steps": 3,
+     "core_radii": null,
+     "core_vertex_base_params": [
+      3.0,
+      1.0,
+      1.0,
+      2.0
+     ],
+     "core_vertex_pair_params": {},
+     "core_vertex_pair_well_depth_scales": {},
+     "core_vertex_well_depth_method": "good_bonds",
+     "core_vertex_well_depth_scale": 1.0,
+     "covalent_radii": null,
+     "geometry_method": "from_volume",
+     "lat_volume_local_fixed": null,
+     "max_time": 30.0,
+     "name": "pseudo_polyhedra",
+     "potential_model": "morse",
+     "randtop_sym_coef": 1.0,
+     "role_assignment_method": "auto",
+     "system_type": "crystal",
+     "type": "pseudo_polyhedra",
+     "unit_type": "atomic",
+     "vertex_atom_types": [],
+     "vertex_candidate_method": "full_mesh",
+     "vertex_grid_step": 0.2,
+     "vertex_noise": 0.0,
+     "vertex_placement_method": "greedy",
+     "vertex_radii": null,
+     "vertex_vertex_base_params": [
+      1.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "volume_scaling": 1.0,
+     "volume_scaling_spread": 0.0
+    }
+   ],
+   "composition_symmetry_structure_creators": [],
+   "generators": [
+    {
+     "composition_structure_creator": "pyxtal",
+     "name": "PyxtalFirstGen",
+     "num_compositions": 11,
+     "type": "uspex_generator_first_gen"
+    },
+    {
+     "max_attempts_multiplier": 2,
+     "max_cell_aspect": 5.0,
+     "max_pyxtal_attempts": 33,
+     "max_split_cell_deleted_fraction": 0.2,
+     "min_atoms_split_cell": 10,
+     "name": "PyxtalFirstGenParallel",
+     "nsym_list": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230
+     ],
+     "num_compositions": 11,
+     "parallel_workers": 1,
+     "pyxtal_inner_max_count": 10,
+     "pyxtal_wall_time_limit_seconds": 30.0,
+     "split_cell_mode": 1,
+     "split_into": [],
+     "task_timeout_seconds": 120,
+     "type": "pyxtal_first_gen_parallel"
+    },
+    {
+     "composition_structure_creator": "randsym",
+     "fallback_generator": "PyxtalFirstGenParallel",
+     "name": "RandSymFirstGen",
+     "num_compositions": 11,
+     "type": "uspex_generator_first_gen"
+    },
+    {
+     "fallback_generator": "PyxtalFirstGenParallel",
+     "max_attempts_multiplier": 2,
+     "max_cell_aspect": 5.0,
+     "max_split_cell_deleted_fraction": 0.2,
+     "min_atoms_split_cell": 10,
+     "name": "RandSymFirstGenParallel",
+     "nsym_list": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230
+     ],
+     "num_compositions": 11,
+     "parallel_workers": 1,
+     "split_cell_mode": 1,
+     "split_into": [],
+     "sym_coef": 1.0,
+     "task_timeout_seconds": 120,
+     "type": "randsym_first_gen_parallel"
+    },
+    {
+     "composition_structure_creator": "randtop",
+     "fallback_generator": "PyxtalFirstGenParallel",
+     "name": "RandTopFirstGen",
+     "num_compositions": 11,
+     "type": "uspex_generator_first_gen"
+    },
+    {
+     "fallback_generator": "PyxtalFirstGenParallel",
+     "max_attempts_multiplier": 2,
+     "name": "RandTopFirstGenParallel",
+     "num_compositions": 11,
+     "parallel_workers": 1,
+     "task_timeout_seconds": 120,
+     "type": "randtop_first_gen_parallel"
+    },
+    {
+     "composition_structure_creator": "simple_random",
+     "name": "SimpleRandFirstGen",
+     "num_compositions": 11,
+     "type": "uspex_generator_first_gen"
+    },
+    {
+     "composition_structure_creator": "daics",
+     "name": "DAICSFirstGen",
+     "num_compositions": 11,
+     "type": "uspex_generator_first_gen"
+    },
+    {
+     "name": "Pyxtal",
+     "structure_creator": "sc_pyxtal",
+     "type": "uspex_generator"
+    },
+    {
+     "max_attempts_multiplier": 2,
+     "max_cell_aspect": 5.0,
+     "max_pyxtal_attempts": 33,
+     "max_split_cell_deleted_fraction": 0.2,
+     "min_atoms_split_cell": 10,
+     "name": "PyxtalParallel",
+     "nsym_list": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230
+     ],
+     "parallel_workers": 1,
+     "pyxtal_inner_max_count": 10,
+     "pyxtal_wall_time_limit_seconds": 30.0,
+     "split_cell_mode": 1,
+     "split_into": [],
+     "task_timeout_seconds": 120,
+     "type": "pyxtal_parallel"
+    },
+    {
+     "fallback_generator": "PyxtalParallel",
+     "name": "RandSym",
+     "structure_creator": "sc_randsym",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "PyxtalParallel",
+     "max_attempts_multiplier": 2,
+     "max_cell_aspect": 5.0,
+     "max_split_cell_deleted_fraction": 0.2,
+     "min_atoms_split_cell": 10,
+     "name": "RandSymParallel",
+     "nsym_list": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230
+     ],
+     "parallel_workers": 1,
+     "split_cell_mode": 1,
+     "split_into": [],
+     "sym_coef": 1.0,
+     "task_timeout_seconds": 120,
+     "type": "randsym_parallel"
+    },
+    {
+     "fallback_generator": "PyxtalParallel",
+     "name": "RandTop",
+     "structure_creator": "sc_randtop",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "PyxtalParallel",
+     "max_attempts_multiplier": 2,
+     "name": "RandTopParallel",
+     "parallel_workers": 1,
+     "task_timeout_seconds": 120,
+     "type": "randtop_parallel"
+    },
+    {
+     "fallback_generator": "Pyxtal",
+     "name": "SimpleRand",
+     "structure_creator": "sc_simple_random",
+     "type": "uspex_generator"
+    },
+    {
+     "name": "DAICS",
+     "structure_creator": "sc_daics",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "Pyxtal",
+     "name": "SimpleMutation",
+     "structure_creator": "sc_simple_mutation",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "Pyxtal",
+     "name": "Mutation",
+     "structure_creator": "sc_mutation",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "Pyxtal",
+     "name": "Rotation",
+     "structure_creator": "sc_rotation",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "Pyxtal",
+     "name": "LatMutation",
+     "structure_creator": "sc_latmutation",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "Pyxtal",
+     "name": "CoordMutation",
+     "structure_creator": "sc_coordmutation",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "CoordMutation",
+     "name": "SoftMutation",
+     "structure_creator": "sc_softmutation",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "Pyxtal",
+     "name": "Permutation",
+     "structure_creator": "sc_permutation",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "Pyxtal",
+     "name": "Transmutation",
+     "structure_creator": "sc_transmutation",
+     "type": "uspex_generator"
+    },
+    {
+     "fallback_generator": "Pyxtal",
+     "name": "Heredity",
+     "structure_creator": "sc_heredity_fixcomp",
+     "type": "uspex_generator"
+    },
+    {
+     "name": "Seeds",
+     "structure_recognizer": "molecular_seed",
+     "type": "taking_seeds_with_components"
+    }
+   ],
+   "offspring_counts_planner": {
+    "first_generation_offspring_counts": {
+     "CoordMutation": 0,
+     "DAICS": 0,
+     "DAICSFirstGen": 0,
+     "Heredity": 0,
+     "LatMutation": 0,
+     "Mutation": 0,
+     "Permutation": 0,
+     "Pyxtal": 0,
+     "PyxtalFirstGen": 0,
+     "PyxtalFirstGenParallel": 6,
+     "PyxtalParallel": 0,
+     "RandSym": 0,
+     "RandSymFirstGen": 0,
+     "RandSymFirstGenParallel": 0,
+     "RandSymParallel": 0,
+     "RandTop": 0,
+     "RandTopFirstGen": 0,
+     "RandTopFirstGenParallel": 0,
+     "RandTopParallel": 0,
+     "Rotation": 0,
+     "Seeds": null,
+     "SimpleMutation": 0,
+     "SimpleRand": 0,
+     "SimpleRandFirstGen": 0,
+     "SoftMutation": 0,
+     "Transmutation": 0
+    },
+    "initial_population_size": 6,
+    "population_size": 6,
+    "second_generation_offspring_counts": {
+     "CoordMutation": 0,
+     "DAICS": 0,
+     "DAICSFirstGen": 0,
+     "Heredity": 3,
+     "LatMutation": 0,
+     "Mutation": 0,
+     "Permutation": 0,
+     "Pyxtal": 0,
+     "PyxtalFirstGen": 0,
+     "PyxtalFirstGenParallel": 0,
+     "PyxtalParallel": 2,
+     "RandSym": 0,
+     "RandSymFirstGen": 0,
+     "RandSymFirstGenParallel": 0,
+     "RandSymParallel": 0,
+     "RandTop": 0,
+     "RandTopFirstGen": 0,
+     "RandTopFirstGenParallel": 0,
+     "RandTopParallel": 0,
+     "Rotation": 0,
+     "Seeds": null,
+     "SimpleMutation": 0,
+     "SimpleRand": 0,
+     "SimpleRandFirstGen": 0,
+     "SoftMutation": 1,
+     "Transmutation": 0
+    },
+    "type": "const"
+   },
+   "parent_selectors": [
+    {
+     "collection": "pareto",
+     "name": "ps_evolution",
+     "type": "pareto_tournament"
+    },
+    {
+     "name": "ps_random",
+     "type": "random"
+    }
+   ],
+   "pool": {
+    "best_frac": 0.6,
+    "best_frac_pool": 0.6,
+    "components": [
+     {
+      "type": "current_generation"
+     },
+     {
+      "best_frac": 0.6,
+      "do_fing": 1,
+      "dynamical_best_hm": 2,
+      "fingerprint": "oganov_valle",
+      "keep_best": 0.15,
+      "tolerance_best_hm": 0.02,
+      "type": "keep_best_and_diverse"
+     },
+     {
+      "type": "convex_hull"
+     }
+    ],
+    "reopt_old": 0
+   },
+   "pools": [
+    {
+     "fingerprints": [
+      "oganov_valle"
+     ],
+     "fitness": "opt_property",
+     "name": "simple_pool",
+     "system_list": "pool_systems_after_best_frac",
+     "type": "standard_pool"
+    }
+   ],
+   "random_seed": null,
+   "structure_creators": [
+    {
+     "name": "sc_randsym",
+     "pool": "simple_pool",
+     "type": "evolutionary_creation",
+     "var_operator": "vo_randsym"
+    },
+    {
+     "name": "sc_randtop",
+     "pool": "simple_pool",
+     "type": "evolutionary_creation",
+     "var_operator": "vo_randtop"
+    },
+    {
+     "name": "sc_pyxtal",
+     "pool": "simple_pool",
+     "type": "evolutionary_creation",
+     "var_operator": "vo_pyxtal"
+    },
+    {
+     "name": "sc_pyxtal_legacy",
+     "pool": "simple_pool",
+     "type": "evolutionary_creation",
+     "var_operator": "vo_pyxtal_legacy"
+    },
+    {
+     "name": "sc_daics",
+     "pool": "simple_pool",
+     "type": "evolutionary_creation",
+     "var_operator": "vo_daics"
+    },
+    {
+     "name": "sc_simple_random",
+     "pool": "simple_pool",
+     "type": "evolutionary_creation",
+     "var_operator": "vo_simple_random"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check",
+      "lattice_check"
+     ],
+     "max_attempts": 50,
+     "max_parent_selection_calls": 1,
+     "max_var_operator_calls": 1,
+     "name": "sc_simple_mutation",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_mutation",
+     "var_operator": "vo_simple_mutation"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check",
+      "lattice_check"
+     ],
+     "max_attempts": 50,
+     "name": "sc_coordmutation",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "sigma_decay_denominator": 100,
+     "type": "evolutionary_coord_mutation"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check"
+     ],
+     "max_attempts": 1,
+     "max_parent_selection_calls": 50,
+     "max_var_operator_calls": 1,
+     "name": "sc_softmutation",
+     "parent_checkers": [
+      "more_than_one_atom",
+      "composition_check"
+     ],
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_mutation",
+     "var_operator": "vo_soft_mutation"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check",
+      "lattice_check"
+     ],
+     "max_attempts": 50,
+     "max_parent_selection_calls": 1,
+     "max_var_operator_calls": 1,
+     "name": "sc_mutation",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_mutation",
+     "var_operator": "vo_mutation"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check"
+     ],
+     "max_attempts": 50,
+     "max_parent_selection_calls": 1,
+     "max_var_operator_calls": 1,
+     "name": "sc_rotation",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_mutation",
+     "var_operator": "vo_rotation"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check",
+      "lattice_check"
+     ],
+     "max_attempts": 50,
+     "max_parent_selection_calls": 1,
+     "max_var_operator_calls": 1,
+     "name": "sc_latmutation",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_mutation",
+     "var_operator": "vo_lat_mutation"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check"
+     ],
+     "max_attempts": 50,
+     "max_parent_selection_calls": 1,
+     "max_var_operator_calls": 1,
+     "name": "sc_permutation",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_mutation",
+     "var_operator": "vo_permutation"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check"
+     ],
+     "max_attempts": 50,
+     "max_parent_selection_calls": 1,
+     "max_var_operator_calls": 1,
+     "name": "sc_transmutation",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_mutation",
+     "var_operator": "vo_transmutation"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check",
+      "lattice_check"
+     ],
+     "max_attempts": 50,
+     "max_parent_selection_calls": 100,
+     "max_var_operator_calls": 20,
+     "name": "sc_heredity_fixcomp",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_crossover",
+     "var_operator": "vo_heredity_fixcomp"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check",
+      "lattice_check"
+     ],
+     "max_attempts": 50,
+     "max_parent_selection_calls": 100,
+     "max_var_operator_calls": 20,
+     "name": "sc_heredity_single_block",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_crossover",
+     "var_operator": "vo_heredity_single_block"
+    },
+    {
+     "child_checkers": [
+      "min_distance_check",
+      "composition_check",
+      "lattice_check"
+     ],
+     "max_attempts": 50,
+     "max_parent_selection_calls": 101,
+     "max_var_operator_calls": 100,
+     "name": "sc_heredity_varcomp",
+     "parent_selector": "ps_evolution",
+     "pool": "simple_pool",
+     "type": "evolutionary_crossover",
+     "var_operator": "vo_heredity_varcomp"
+    }
+   ],
+   "var_operators": [
+    {
+     "composition_structure_creator": "simple_random",
+     "name": "vo_simple_random",
+     "subtype": "creation_with_random_composition",
+     "system_type": "common",
+     "type": "creation",
+     "unit_type": "common"
+    },
+    {
+     "displacement_distance": 1.0,
+     "name": "vo_simple_mutation",
+     "rotation_strength": 1.0,
+     "subtype": "simple_mutation",
+     "system_type": "common",
+     "type": "mutation",
+     "unit_type": "common"
+    },
+    {
+     "composition_structure_creator": "randsym",
+     "name": "vo_randsym",
+     "subtype": "creation_with_random_composition",
+     "system_type": "common",
+     "type": "creation",
+     "unit_type": "common"
+    },
+    {
+     "composition_structure_creator": "randtop",
+     "name": "vo_randtop",
+     "subtype": "creation_with_random_composition",
+     "system_type": "common",
+     "type": "creation",
+     "unit_type": "common"
+    },
+    {
+     "composition_structure_creator": "pyxtal",
+     "name": "vo_pyxtal",
+     "subtype": "creation_with_random_composition",
+     "system_type": "common",
+     "type": "creation",
+     "unit_type": "common"
+    },
+    {
+     "composition_structure_creator": "pyxtal_legacy",
+     "name": "vo_pyxtal_legacy",
+     "subtype": "creation_with_random_composition",
+     "system_type": "common",
+     "type": "creation",
+     "unit_type": "common"
+    },
+    {
+     "composition_structure_creator": "daics",
+     "name": "vo_daics",
+     "subtype": "creation_with_random_composition",
+     "system_type": "common",
+     "type": "creation",
+     "unit_type": "common"
+    },
+    {
+     "fingerprint": "oganov_valle",
+     "fp_tolerance": 0.012,
+     "name": "vo_soft_mutation",
+     "subtype": "soft_mutation_crystal",
+     "system_type": "crystal",
+     "type": "mutation",
+     "unit_type": "atomic"
+    },
+    {
+     "name": "vo_mutation",
+     "subtype": "mutation_crystal",
+     "system_type": "crystal",
+     "type": "mutation",
+     "unit_type": "atomic"
+    },
+    {
+     "name": "vo_rotation",
+     "subtype": "rotation_crystal",
+     "system_type": "crystal",
+     "type": "mutation",
+     "unit_type": "atomic"
+    },
+    {
+     "name": "vo_lat_mutation",
+     "subtype": "lat_mutation_crystal",
+     "system_type": "crystal",
+     "type": "mutation",
+     "unit_type": "atomic"
+    },
+    {
+     "how_many_swaps": 0,
+     "name": "vo_permutation",
+     "subtype": "permutation_crystal",
+     "system_type": "crystal",
+     "type": "mutation",
+     "unit_type": "atomic"
+    },
+    {
+     "how_many_swaps": 0,
+     "name": "vo_transmutation",
+     "specific_swaps": 0,
+     "subtype": "transmutation_crystal",
+     "system_type": "crystal",
+     "type": "mutation",
+     "unit_type": "atomic"
+    },
+    {
+     "many_parents": 0,
+     "max_slice": 8,
+     "min_slice": 2,
+     "name": "vo_heredity_fixcomp",
+     "number_parents": 2,
+     "ordering": true,
+     "perc_slice_shift": 1.0,
+     "subtype": "heredity_crystal_fixcomp",
+     "system_type": "crystal",
+     "type": "crossover",
+     "unit_type": "atomic"
+    },
+    {
+     "name": "vo_heredity_single_block",
+     "ordering": true,
+     "perc_slice_shift": 1.0,
+     "subtype": "heredity_crystal_single_block",
+     "system_type": "crystal",
+     "type": "crossover",
+     "unit_type": "atomic"
+    },
+    {
+     "name": "vo_heredity_varcomp",
+     "ordering": true,
+     "perc_slice_shift": 1.0,
+     "subtype": "heredity_crystal_varcomp",
+     "system_type": "crystal",
+     "type": "crossover",
+     "unit_type": "atomic",
+     "use_hull_volume_branch": false
+    }
+   ]
+  },
+  "structure_relaxation": {
+   "ase_default_overrides": null,
+   "async_structure_calculations": [
+    {
+     "execution_binding": "launcher1",
+     "execution_timeout_seconds": null,
+     "max_task_attempts": 3,
+     "name": "1",
+     "relaxation_step": "1",
+     "result_readiness_timeout_seconds": 300,
+     "scheduler_not_found_grace_seconds": 300,
+     "timeout_policy": "fail",
+     "type": "external_job"
+    }
+   ],
+   "relaxation_codes": [
+    {
+     "code": "mattersim",
+     "name": "1",
+     "properties": [
+      "energy",
+      "atomic_structure"
+     ],
+     "stage_name": "1"
+    }
+   ],
+   "relaxation_manager": {
+    "clear_calc_folder": true,
+    "max_parallel_jobs": 1,
+    "reopt_old": false,
+    "sleep_seconds": 1,
+    "steps": [
+     {
+      "async_structure_calculation": "1",
+      "initial_structure": "initial_structure",
+      "name": "1"
+     }
+    ],
+    "type": "relaxation_manager"
+   },
+   "relaxation_steps": [
+    {
+     "name": "1",
+     "post_modifiers": [
+      "adjust_lattice",
+      "orthogonalize_nonperiodic_axes",
+      "align_principal_axes",
+      "remove_vacuum",
+      "add_vacuum_step_1"
+     ],
+     "pre_modifiers": [
+      "orthogonalize_nonperiodic_axes",
+      "align_principal_axes",
+      "remove_vacuum",
+      "add_vacuum_step_1"
+     ],
+     "relaxation_code": "1",
+     "structure_history": "final"
+    }
+   ],
+   "specific_default": "ase_2"
+  },
+  "system_evaluation": {
+   "system_checkers": [
+    {
+     "components": [
+      {
+       "checker_category": "structure_checker",
+       "checker_name": "min_distance_check",
+       "property_name": "structure",
+       "type": "property_checker_based"
+      },
+      {
+       "checker_category": "structure_checker",
+       "checker_name": "connectivity_check",
+       "property_name": "structure",
+       "type": "property_checker_based"
+      }
+     ],
+     "name": "system_check1"
+    }
+   ],
+   "system_comparators": [
+    {
+     "components": [
+      {
+       "comparator_category": "structure_comparator",
+       "comparator_name": "stoichiometry_comparator",
+       "property_name": "structure",
+       "type": "property_comparator_based"
+      },
+      {
+       "comparator_category": "value_comparator",
+       "comparator_name": "vc_current",
+       "property_name": "energy_per_atom",
+       "type": "property_comparator_based"
+      },
+      {
+       "comparator_category": "fingerprint_comparator",
+       "comparator_name": "fc_current",
+       "property_name": "oganov_valle",
+       "type": "property_comparator_based"
+      }
+     ],
+     "name": "duplicate_check_crystal"
+    },
+    {
+     "components": [
+      {
+       "comparator_category": "structure_comparator",
+       "comparator_name": "composition_comparator",
+       "property_name": "structure",
+       "type": "property_comparator_based"
+      },
+      {
+       "comparator_category": "value_comparator",
+       "comparator_name": "vc_current",
+       "property_name": "energy_per_atom",
+       "type": "property_comparator_based"
+      },
+      {
+       "comparator_category": "fingerprint_comparator",
+       "comparator_name": "fc_current",
+       "property_name": "oganov_valle",
+       "type": "property_comparator_based"
+      }
+     ],
+     "name": "duplicate_check_cluster"
+    }
+   ],
+   "system_distance_calculators": [
+    {
+     "distance_calculator_category": "structure_distance_calculator",
+     "distance_calculator_name": "sdc_current",
+     "name": "not_used",
+     "property_name": "structure",
+     "type": "property_distance_calculator_based"
+    }
+   ]
+  },
+  "utilities": {
+   "best_envelope_services": [
+    {
+     "atol": 1e-06,
+     "name": "convex_hull",
+     "type": "convex_hull"
+    },
+    {
+     "name": "min_per_composition",
+     "type": "min_per_composition"
+    },
+    {
+     "name": "best_envelope",
+     "type": "min_per_stoichiometry"
+    }
+   ],
+   "checkers": {
+    "structure_checkers": [
+     {
+      "name": "composition_check",
+      "type": "composition_check"
+     },
+     {
+      "name": "all_atoms_min_distance_check",
+      "type": "all_atoms_min_distance_check"
+     },
+     {
+      "distance_offset": 0.0,
+      "name": "min_distance_check",
+      "type": "min_distance_check"
+     },
+     {
+      "distance_offset": 0.0,
+      "name": "mol_min_distance_check",
+      "type": "min_distance_check"
+     },
+     {
+      "distance_offset": -0.1,
+      "name": "mol_min_distance_check_relaxed_01",
+      "type": "min_distance_check"
+     },
+     {
+      "distance_offset": -0.2,
+      "name": "mol_min_distance_check_relaxed_02",
+      "type": "min_distance_check"
+     },
+     {
+      "name": "component_center_distance_check",
+      "type": "component_center_distance_check"
+     },
+     {
+      "name": "lattice_check",
+      "type": "lattice_check"
+     },
+     {
+      "name": "connectivity_check",
+      "type": "connectivity_check"
+     },
+     {
+      "name": "more_than_one_atom",
+      "type": "more_than_one_atom"
+     },
+     {
+      "name": "unbroken_molecules_check",
+      "type": "unbroken_molecules_check"
+     }
+    ],
+    "value_checkers": [
+     {
+      "max_value": 100,
+      "name": "not_used",
+      "property_name": "energy",
+      "type": "max_value_check"
+     }
+    ]
+   },
+   "comparators": {
+    "fingerprint_comparators": [
+     {
+      "fingerprint": "oganov_valle",
+      "name": "fc_current",
+      "tolerance": 0.012
+     }
+    ],
+    "structure_comparators": [
+     {
+      "distance_calculator_name": "sdc_current",
+      "name": "sc_current",
+      "tolerance": 0.012,
+      "type": "distance_based"
+     },
+     {
+      "name": "composition_comparator",
+      "type": "composition_comparator"
+     },
+     {
+      "name": "stoichiometry_comparator",
+      "type": "stoichiometry_comparator"
+     }
+    ],
+    "value_comparators": [
+     {
+      "distance_calculator_name": "vdc_current",
+      "name": "vc_current",
+      "tolerance": 0.015,
+      "type": "distance_based"
+     }
+    ]
+   },
+   "distance_calculators": {
+    "fingerprint_distance_calculators": [
+     {
+      "fingerprint": "oganov_valle",
+      "name": "fdc_current"
+     }
+    ],
+    "structure_distance_calculators": [
+     {
+      "fingerprint": "oganov_valle",
+      "name": "sdc_current",
+      "type": "fingerprint_distance"
+     }
+    ],
+    "value_distance_calculators": [
+     {
+      "name": "vdc_current",
+      "type": "absolute_difference"
+     }
+    ]
+   },
+   "fingerprints": {
+    "atom_fingerprint_services": [
+     {
+      "cutoff": null,
+      "name": "sorted_distances",
+      "type": "sorted_distances"
+     }
+    ],
+    "atomic_structure_fingerprint_services": [
+     {
+      "name": "cluster_simple",
+      "type": "cluster_simple"
+     },
+     {
+      "delta": 0.1,
+      "name": "pair_corr_func",
+      "r_max": 5,
+      "type": "pair_corr_func"
+     },
+     {
+      "delta": 0.08,
+      "dimension": 3,
+      "name": "oganov_valle_slow",
+      "r_max": 10.0,
+      "sigma": 0.03,
+      "type": "oganov_valle_slow"
+     },
+     {
+      "delta": 0.08,
+      "dimension": 3,
+      "name": "oganov_valle_grey_slow",
+      "r_max": 10.0,
+      "sigma": 0.03,
+      "type": "oganov_valle_grey_slow"
+     },
+     {
+      "delta": 0.08,
+      "dimension": 3,
+      "name": "oganov_valle_fast",
+      "r_max": 10.0,
+      "sigma": 0.03,
+      "type": "oganov_valle_fast"
+     },
+     {
+      "delta": 0.08,
+      "dimension": 3,
+      "name": "oganov_valle_grey_fast",
+      "r_max": 10.0,
+      "sigma": 0.03,
+      "type": "oganov_valle_grey_fast"
+     }
+    ],
+    "fingerprint_properties_services": [
+     {
+      "delta": 0.08,
+      "name": "oganov_valle",
+      "r_max": 10.0,
+      "sigma": 0.03,
+      "type": "oganov_valle_universal"
+     }
+    ],
+    "fingerprint_services": [
+     {
+      "delta": 0.08,
+      "name": "oganov_valle",
+      "r_max": 10.0,
+      "sigma": 0.03,
+      "type": "oganov_valle_universal"
+     }
+    ]
+   },
+   "parent_compatibility_checkers": [
+    {
+     "max_count_difference": 1,
+     "name": "near_composition",
+     "type": "composition_proximity"
+    },
+    {
+     "max_atom_count_ratio": 2.0,
+     "name": "similar_size",
+     "type": "atom_count_ratio"
+    }
+   ],
+   "structure_modifiers": [
+    {
+     "name": "perturbate_lattice",
+     "type": "perturbate_lattice"
+    },
+    {
+     "name": "perturbate_coordinates",
+     "type": "perturbate_coordinates"
+    },
+    {
+     "name": "perturbate_orientations",
+     "type": "perturbate_orientations"
+    },
+    {
+     "name": "orthogonalize_nonperiodic_axes",
+     "type": "orthogonalize_nonperiodic_axes"
+    },
+    {
+     "name": "align_principal_axes",
+     "type": "align_principal_axes"
+    },
+    {
+     "name": "remove_vacuum",
+     "type": "remove_vacuum"
+    },
+    {
+     "name": "adjust_lattice",
+     "type": "adjust_lattice"
+    },
+    {
+     "name": "add_vacuum_step_1",
+     "type": "add_vacuum",
+     "vacuum_size": 8.0
+    }
+   ],
+   "structure_recognizers": [
+    {
+     "name": "molecular_seed",
+     "type": "template_cover"
+    }
+   ]
+  }
+ },
+ "data_storage": {
+  "generation_properties": [
+   {
+    "name": "population_size_generated_each_gen",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "population_size_relaxed_each_gen",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "generator_offspring_planned_each_gen",
+    "storage": "sqlite",
+    "type": "dict_str_optional_int"
+   },
+   {
+    "name": "generator_offspring_actual_each_gen",
+    "storage": "sqlite",
+    "type": "dict_str_optional_int"
+   },
+   {
+    "name": "best_systems_each_generation",
+    "storage": "sqlite",
+    "type": "list_system"
+   },
+   {
+    "name": "correlation_coefficient_each_gen",
+    "storage": "sqlite",
+    "type": "float"
+   }
+  ],
+  "population_collections": [
+   {
+    "name": "duplicate_relations",
+    "storage": "sqlite",
+    "type": "duplicate_relations"
+   },
+   {
+    "name": "add_remove_atom_storage",
+    "storage": "sqlite",
+    "type": "add_remove_atom"
+   },
+   {
+    "name": "soft_mutation_000_state",
+    "storage": "sqlite",
+    "type": "cluster_soft_mutation"
+   },
+   {
+    "name": "crystal_atomic_soft_mutation_state",
+    "storage": "sqlite",
+    "type": "atomic_soft_mutation"
+   },
+   {
+    "name": "crystal_atomic_soft_mutation_fv_state",
+    "storage": "sqlite",
+    "type": "atomic_soft_mutation_fv"
+   },
+   {
+    "name": "crystal_molecular_soft_mutation_state",
+    "storage": "sqlite",
+    "type": "molecular_soft_mutation"
+   },
+   {
+    "name": "crystal_atomic_randtop_state",
+    "storage": "sqlite",
+    "type": "randtop"
+   },
+   {
+    "name": "crystal_atomic_pseudo_polyhedra_randtop_core_state",
+    "storage": "sqlite",
+    "type": "pseudo_polyhedra_randtop"
+   },
+   {
+    "name": "pareto",
+    "storage": "sqlite",
+    "type": "pareto"
+   }
+  ],
+  "population_properties": [
+   {
+    "name": "pool_preparation",
+    "storage": "sqlite",
+    "type": "pool_preparation"
+   },
+   {
+    "name": "pool_preparation_pending",
+    "storage": "sqlite",
+    "type": "pool_preparation"
+   },
+   {
+    "name": "generation_count",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "system_count",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "initial_population_size_target",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "population_size_target",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "chang_pool_history",
+    "storage": "sqlite",
+    "type": "chang_pool_history"
+   },
+   {
+    "name": "population_size_generated",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "population_size_relaxed",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "generator_offspring_planned",
+    "storage": "sqlite",
+    "type": "dict_str_optional_int"
+   },
+   {
+    "name": "generator_offspring_actual",
+    "storage": "sqlite",
+    "type": "dict_str_optional_int"
+   },
+   {
+    "name": "correlation_coefficient",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "relaxed_block_volumes",
+    "storage": "sqlite",
+    "type": "list_float"
+   },
+   {
+    "name": "randsym_block_volumes",
+    "storage": "sqlite",
+    "type": "list_float"
+   },
+   {
+    "name": "pyxtal_block_volumes",
+    "storage": "sqlite",
+    "type": "list_float"
+   },
+   {
+    "name": "generation_base_block_volumes",
+    "storage": "sqlite",
+    "type": "list_float"
+   },
+   {
+    "name": "generation_target_component_center_min_distances",
+    "storage": "sqlite",
+    "type": "list_list_float"
+   },
+   {
+    "name": "randsym_zahra_target_component_center_min_distances",
+    "storage": "sqlite",
+    "type": "list_list_float"
+   },
+   {
+    "name": "randsym_mol_centers_target_component_center_min_distances",
+    "storage": "sqlite",
+    "type": "list_list_float"
+   },
+   {
+    "name": "daics_received_ids",
+    "storage": "sqlite",
+    "type": "list_str"
+   },
+   {
+    "name": "molecular_bad_symmetry_cache",
+    "storage": "sqlite",
+    "type": "dict_str_object"
+   },
+   {
+    "name": "molecular_pyxtal_bad_symmetry_cache",
+    "storage": "sqlite",
+    "type": "dict_str_object"
+   },
+   {
+    "name": "randsym_zahra_bad_symmetry_cache",
+    "storage": "sqlite",
+    "type": "dict_str_object"
+   },
+   {
+    "name": "randsym_mol_centers_bad_symmetry_cache",
+    "storage": "sqlite",
+    "type": "dict_str_object"
+   },
+   {
+    "name": "best_envelope",
+    "storage": "sqlite",
+    "type": "best_envelope_model"
+   },
+   {
+    "name": "min_per_composition",
+    "storage": "sqlite",
+    "type": "best_envelope_model"
+   },
+   {
+    "name": "min_per_stoichiometry",
+    "storage": "sqlite",
+    "type": "best_envelope_model"
+   },
+   {
+    "name": "volume_snapshot_37_0_block_volumes",
+    "storage": "sqlite",
+    "type": "list_float"
+   },
+   {
+    "name": "volume_snapshot_37_1_block_volumes",
+    "storage": "sqlite",
+    "type": "list_float"
+   },
+   {
+    "name": "volume_snapshot_38_0_block_volumes",
+    "storage": "sqlite",
+    "type": "list_float"
+   }
+  ],
+  "relaxation_properties": [
+   {
+    "properties": [
+     {
+      "name": "is_successful",
+      "storage": "sqlite",
+      "type": "bool"
+     },
+     {
+      "name": "energy",
+      "storage": "sqlite",
+      "type": "float"
+     },
+     {
+      "name": "structure",
+      "storage": "sqlite",
+      "type": "structure"
+     }
+    ],
+    "step": "1"
+   }
+  ],
+  "system_lists": [
+   "all_systems",
+   "last_generation",
+   "all_systems_good",
+   "all_systems_good_merged",
+   "last_generation_success_relax",
+   "last_generation_rejected",
+   "last_generation_good",
+   "previous_generation_good",
+   "last_generation_autofrac_best_nonrepeated",
+   "last_generation_unique",
+   "last_generation_sorted",
+   "last_generation_sorted_unique",
+   "all_systems_unique",
+   "all_systems_unique_merged",
+   "all_systems_sorted",
+   "all_systems_sorted_unique",
+   "pool_systems_after_best_frac",
+   "unique_opt_property_sorted",
+   "best_envelope_systems_before_update",
+   "potential_best_envelope_systems",
+   "best_envelope_systems",
+   "best_systems",
+   "best_systems_merged"
+  ],
+  "system_properties": [
+   {
+    "name": "number",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "initial_structure",
+    "storage": "sqlite",
+    "type": "structure"
+   },
+   {
+    "name": "expected_origin",
+    "storage": "sqlite",
+    "type": "str"
+   },
+   {
+    "name": "origin",
+    "storage": "sqlite",
+    "type": "str"
+   },
+   {
+    "name": "parents",
+    "storage": "sqlite",
+    "type": "list_int"
+   },
+   {
+    "name": "creation_info",
+    "storage": "sqlite",
+    "type": "dict_str_object"
+   },
+   {
+    "name": "generation",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "structure",
+    "storage": "sqlite",
+    "type": "structure"
+   },
+   {
+    "name": "structural_units_names",
+    "storage": "sqlite",
+    "type": "list_str"
+   },
+   {
+    "name": "num_structural_units",
+    "storage": "sqlite",
+    "type": "list_int"
+   },
+   {
+    "name": "num_structural_units_all",
+    "storage": "sqlite",
+    "type": "list_int"
+   },
+   {
+    "name": "atom_types",
+    "storage": "sqlite",
+    "type": "list_str"
+   },
+   {
+    "name": "num_atoms",
+    "storage": "sqlite",
+    "type": "list_int"
+   },
+   {
+    "name": "num_atoms_all",
+    "storage": "sqlite",
+    "type": "list_int"
+   },
+   {
+    "name": "total_atoms",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "full_formula",
+    "storage": "sqlite",
+    "type": "str"
+   },
+   {
+    "name": "stoichiometric_formula",
+    "storage": "sqlite",
+    "type": "str"
+   },
+   {
+    "name": "cell_volume",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "vacuum_free_cell_volume",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "density",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "space_group_symbol",
+    "storage": "sqlite",
+    "type": "str"
+   },
+   {
+    "name": "space_group",
+    "storage": "sqlite",
+    "type": "int"
+   },
+   {
+    "name": "num_blocks",
+    "storage": "sqlite",
+    "type": "list_int"
+   },
+   {
+    "name": "energy",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "energy_per_atom",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "volume_per_atom",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "atom_fingerprints_oganov_valle",
+    "storage": "sqlite",
+    "type": "atom_fingerprint_models"
+   },
+   {
+    "name": "energy_minus_best",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "formation_energy",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "e_above_hull",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "order",
+    "storage": "sqlite",
+    "type": "ndarray_float"
+   },
+   {
+    "name": "component_order",
+    "storage": "sqlite",
+    "type": "ndarray_float"
+   },
+   {
+    "name": "a_order",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "s_order",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "quasi_entropy",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "opt_property",
+    "storage": "sqlite",
+    "type": "float"
+   },
+   {
+    "name": "oganov_valle",
+    "storage": "sqlite",
+    "type": "fingerprint_model"
+   }
+  ]
+ },
+ "run": {
+  "mode": {
+   "calculation_type": "300",
+   "system_type": "crystal",
+   "unit_type": "atomic"
+  },
+  "storage_mode": 1,
+  "write_extended_parameters": false
+ },
+ "shared_settings": {
+  "adaptive_block_volumes": [
+   {
+    "initial_value": {
+     "type": "search_space_block_volumes"
+    },
+    "property_name": "randsym_block_volumes",
+    "update_after_relaxation": {
+     "relaxed_block_volumes": "relaxed_block_volumes",
+     "relaxed_volumes_weight": 1.0,
+     "type": "smoothed"
+    }
+   },
+   {
+    "initial_value": {
+     "type": "search_space_block_volumes"
+    },
+    "property_name": "pyxtal_block_volumes",
+    "update_after_relaxation": {
+     "relaxed_block_volumes": "relaxed_block_volumes",
+     "relaxed_volumes_weight": 1.0,
+     "type": "smoothed"
+    }
+   }
+  ]
+ },
+ "state_storage": {
+  "indexed_states": [
+   {
+    "key_type": "int",
+    "name": "relaxation_execution_state"
+   },
+   {
+    "key_type": "str_pair",
+    "name": "relaxation_execution_payloads"
+   },
+   {
+    "key_type": "str_pair",
+    "name": "async_calculation_state"
+   },
+   {
+    "key_type": "str_pair",
+    "name": "async_calculation_payloads"
+   },
+   {
+    "key_type": "str",
+    "name": "local_process_execution_state"
+   },
+   {
+    "key_type": "str",
+    "name": "generation_execution_state"
+   }
+  ],
+  "single_states": [
+   "relaxation_operation_state",
+   "relaxation_operation_cleanup_state",
+   "properties_calculation_state",
+   "results_printing_state",
+   "printer_execution_state",
+   "structure_prediction_workflow_state"
+  ]
+ },
+ "workflow": {
+  "implementation": "structure_prediction_workflow"
+ }
+}

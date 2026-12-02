@@ -1,0 +1,25 @@
+# Best clusters
+#
+# E_min: lowest total energy found for this exact composition among accepted
+# structures from all generations. Best_ID: corresponding ID in Individuals.
+# All observed compositions are listed in lexicographic atom-count order.
+#
+# Second differences:
+#   D(s,h) = E_min(n + h*e_s) + E_min(n - h*e_s) - 2*E_min(n)
+#   n: atom-count vector; e_s: one atom of element s; h: step size.
+#   d2Emin:     minimum of available D(s,1) over all elements.
+#   All energies and differences are in eV. No division by 2 or by h^2.
+#
+# Boundaries and missing data:
+#   E(vacuum) = 0. Directions requiring negative atom counts are excluded.
+#   * indicates an incomplete minimum: some neighboring energies are unknown.
+#     A non-negative value marked * does not establish the full magic criterion.
+#   Missing: neighboring compositions with unknown energies needed for the
+#   reported minimum, listed once each. '-' means no missing neighbors.
+#   N/A: no available applicable difference or unavailable additional property.
+# Lowest-energy cluster per exact composition found over the entire search.
+
+Composition   Best_ID   E_min[eV]   d2Emin[eV]   generation                    origin        parents   e_above_hull   opt_property   Missing
+-----------   -------   ---------   ----------   ----------   -----------------------   ------------   ------------   ------------   ------------
+O                   1     -1.5480      -6.7085            1    PyxtalFirstGenParallel             []         0.0000         0.0000   -
+O2                132     -9.8045       4.3800            1    PyxtalFirstGenParallel             []         0.0000         0.0000   -

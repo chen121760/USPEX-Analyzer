@@ -1,0 +1,4 @@
+generation   number   num_atoms_all     energy   cell_volume                    origin   e_above_hull   opt_property   space_group
+         1        1          [0, 1]    -1.5480      809.5576    PyxtalFirstGenParallel         0.0000         0.0000           221
+         1      132          [0, 2]    -9.8045      916.9617    PyxtalFirstGenParallel         0.0000         0.0000           123
+         1        6          [1, 0]    -0.8262     1067.4626    PyxtalFirstGenParallel         0.0000         0.0000           221

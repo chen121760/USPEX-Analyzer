@@ -1,3 +1,6 @@
+import { useChartFilter } from '@/modules/Filter/ChartFilter';
+import { matchesActiveFilter } from '@/modules/Filter/filterLogic';
+import { HullFilterContext } from './useHullFilter';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '@/store/useProjectStore';
@@ -31,6 +34,11 @@ export function ConvexHullPage() {
   const [metricState, setMetricState] = useState<{ projectId: string; value: HullDisplayMetric }>({ projectId, value: 'fitness' });
   const metric = metricState.projectId === projectId ? metricState.value : 'fitness';
   const chartStructures = useMemo(() => hullDisplayStructures(structures, metric), [structures, metric]);
+  const { mode, groups, tagStates } = useChartFilter('hull');
+  const matches = useMemo(() => {
+    const active = groups.some(group => group.conditions.length) || Object.keys(tagStates).length > 0;
+    return new Set(active ? structures.filter(s => matchesActiveFilter(s, systemInfo?.elements ?? [], groups, tagStates)).map(s => s.id) : []);
+  }, [structures, systemInfo, groups, tagStates]);
   const metricInfo = metric === 'fitness' ? { name: 'Fitness', unit: 'eV/block' }
     : { name: 'Ed (Recons)', unit: systemInfo?.referenceInfo?.unit ?? 'eV/atom' };
 
@@ -146,6 +154,7 @@ export function ConvexHullPage() {
           </span>
         </div>
       )}
+      <HullFilterContext.Provider value={{ mode, matches }}>
       <HullMetricContext.Provider value={metricInfo}>
       {compositionMode === 'fixed' ? (
         <EnergyRankingChart structures={structures} systemInfo={systemInfo} />
@@ -161,6 +170,7 @@ export function ConvexHullPage() {
         <BinaryHullPlot key={`${projectId}-${metric}`} structures={chartStructures} systemInfo={systemInfo} />
       )}
       </HullMetricContext.Provider>
+      </HullFilterContext.Provider>
     </div>
   );
 }

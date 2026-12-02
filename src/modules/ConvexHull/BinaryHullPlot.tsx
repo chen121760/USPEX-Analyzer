@@ -1,3 +1,4 @@
+import { useHullFilter } from './useHullFilter';
 import { useHullMetric } from './HullMetricContext';
 import { formationEnergy, formationEnergyUnit } from '@/domain/structure/formationEnergy';
 /**
@@ -220,12 +221,12 @@ export function BinaryHullPlot({ structures, systemInfo, groupMap, showExport = 
     }));
     const tag = fitnessMax.toFixed(3).replace('.', 'p');
     downloadMultiSectionCsv(`${components.join('-')}_binary_hull_${metric.name === 'Fitness' ? 'fitness' : 'Ed'}${tag}`, [
-      { title: 'All Points (Stable + Unstable)', headers: pointHeaders, rows: [...stableRows, ...unstableRows] },
+      { title: 'All Points (Stable + Unstable)', headers: pointHeaders, rows: [...stableRows, ...unstableRows].filter(row => keep(row.EA_ID)) },
       { title: 'Convex Hull Line', headers: hullHeaders, rows: hullRows },
     ]);
   }
 
-  const traces: PlotlyData[] = [
+  const sourceTraces: PlotlyData[] = [
     {
       x: unstable.map((s) => s.hullX[0] ?? 0),
       y: unstable.map((s) => energyOf(s)),
@@ -335,6 +336,7 @@ export function BinaryHullPlot({ structures, systemInfo, groupMap, showExport = 
 
   const { viewportLayout, handleRelayout, undoViewport } = usePlotViewport();
 
+  const { traces, keep, panel } = useHullFilter(sourceTraces);
   const layout: PlotlyLayout = mergePlotViewport({
     font: CHART_FONT,
     title: { text: `${components.map(formulaToHtml).join('-')} ${t('hull.title')}`, font: { size: 15, color: pt.titleColor } },
@@ -373,6 +375,7 @@ export function BinaryHullPlot({ structures, systemInfo, groupMap, showExport = 
 
   return (
     <>
+      {panel}
       {/* Fitness filter slider */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         <span style={{ fontSize: 13, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>

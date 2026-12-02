@@ -11,6 +11,10 @@ import type { ParsedPareto } from '@/types/structure';
 
 export interface ParetoParseResult {
   data: ParsedPareto[];
+  objectives?: string[];
+  sourceGeneration?: number;
+  revision?: number;
+  representatives?: Map<number, { front: number; values: number[] }>;
   secondObjectiveName: string;
 }
 
@@ -30,6 +34,35 @@ function detectSecondObjective(headerLine: string): string {
 
 export function parseParetoRanking(content: string): ParetoParseResult {
   const lines = content.split('\n');
+  const header = lines.findIndex(line => /^\s*Number\s+Generation\s+Front\s+/i.test(line));
+  if (header >= 0) {
+    const columns = lines[header].trim().split(/\s+/).slice(3);
+    if (![2, 3].includes(columns.length) || columns.some((name, i) => name !== 'Objective_' + (i + 1))) {
+      throw new Error('Expected two or three ordered Pareto objective columns');
+    }
+    const objectives = columns.map((column, index) => {
+      const prefix = '# Objective_' + (index + 1) + ':';
+      const note = lines.slice(0, header).map(line => line.trim()).find(line => line.startsWith(prefix));
+      return note?.slice(prefix.length).trim().replace(/;\s*direction=(.+)$/, ' ($1)') || column;
+    });
+    const representatives = new Map<number, { front: number; values: number[] }>();
+    for (const line of lines.slice(header + 1)) {
+      if (!line.trim() || line.trimStart().startsWith('#') || /^[-\s]+$/.test(line)) continue;
+      const [id, generation, front, ...values] = line.trim().split(/\s+/).map(Number);
+      if (![id, generation, front].every(Number.isSafeInteger) || id < 1 || generation < 1 || front < 1 ||
+          values.length !== columns.length || !values.every(Number.isFinite) || representatives.has(id)) {
+        throw new Error('Invalid Pareto row: ' + line);
+      }
+      representatives.set(id, { front, values });
+    }
+    const generation = content.match(/^# source_generation:\s*(\d+)\s*$/m);
+    const revision = content.match(/^# revision:\s*(\d+)\s*$/m);
+    return {
+      data: [], secondObjectiveName: objectives[1], objectives, representatives,
+      sourceGeneration: generation ? Number(generation[1]) : undefined,
+      revision: revision ? Number(revision[1]) : undefined,
+    };
+  }
   const results: ParsedPareto[] = [];
   let secondObjectiveName = 'SecondObjective';
 

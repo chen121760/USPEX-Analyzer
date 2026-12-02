@@ -1,0 +1,18 @@
+# Global Pareto ranking
+# source_generation: 1
+# revision: 1
+# Representatives only; all fronts in stored order.
+# Number: stable structure number; Generation: creation generation.
+# Front: global Pareto front; objective values are raw (no sign conversion).
+# Objective_1: e_above_hull, eV/block; direction=min
+# Objective_2: density, g/cm³; direction=max
+# Objective_3: a_order; direction=min
+
+Number   Generation   Front       Objective_1     Objective_2     Objective_3
+------   ----------   -----   ---------------   -------------   -------------
+     3            1       1   0.0878028869629   3.14472292468   2.05732029613
+     6            1       1                 0   3.14472245602    2.7805059479
+     1            1       1    0.978649139404   3.14472319555   2.30195011099
+     4            1       1     1.78103637695   3.14472240928   2.04304999897
+     5            1       1     12.0407104492   3.14472324344    2.3950077128
+     2            1       2     1.59419250488    3.1447228067    2.9488866789

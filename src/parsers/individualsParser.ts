@@ -144,7 +144,6 @@ const USPEX25_CORE_COLUMNS = new Set([
   'origin',
   'expected_origin',
   'parents',
-  'e_above_hull',
   'quasi_entropy',
   'a_order',
   's_order',

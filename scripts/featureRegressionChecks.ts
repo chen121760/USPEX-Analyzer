@@ -151,7 +151,7 @@ const colorField = { accessor: (s: Structure) => s.spaceGroup, label: 'SG', type
 const points = [normalizeStructure({ ...refs[0], generation: 1000, spaceGroup: 0, tags: ['candidate'] }),
   normalizeStructure({ ...refs[1], generation: 1, spaceGroup: 10, tags: ['candidate'] })];
 const theme = getPlotlyTheme('light');
-interface TestTrace { customdata?: number[]; marker?: { symbol?: string; opacity?: number } }
+interface TestTrace { customdata?: number[]; marker?: { size?: number[]; symbol?: string; opacity?: number } }
 const baseEnv = { structures: points, xField, yField, zField: xField, colorField, colorDataRange: { min: 0, max: 10 },
   cMin: null, cMax: null, playStep: 1, playFps: 10, plotTheme: theme, theme: 'light', getPlotlyTheme, formulaToHtml,
   t: (k: string) => k, dimension: '2d', focusMatches: new Set([1]), effectiveFocusMode: 'off', dimOpacity: 0.1,
@@ -178,7 +178,7 @@ for (const file of [beta, explorer]) {
     callback(); assert.equal(playing, true); assert.equal(highs[0], 0);
     while (timers.length) timers.shift()!(); assert.equal(highs.at(-1), 10); assert.equal(playing, false);
   });
-  for (const mode of file === beta ? ['off'] : ['hide', 'dim', 'highlight']) {
+  for (const mode of file === beta ? ['off'] : ['hide', 'dim', 'highlight', 'exclude']) {
     const env = { ...baseEnv, effectiveFocusMode: mode };
     const buildScatterTraces = extract<(points: Structure[]) => TestTrace[]>(file, 'buildScatterTraces', env);
     const buildMarkTraces = extract<(points: Structure[]) => TestTrace[]>(file, 'buildMarkTraces', env);
@@ -192,18 +192,18 @@ for (const file of [beta, explorer]) {
     check(`${file.includes('Beta') ? 'HV' : 'Explorer'} GIF shares the scene in ${mode} mode`, () => {
       assert.equal(capture!.frames.length, 11);
       const traces = capture!.buildFrameData(10); const ids = traces.flatMap(trace => trace.customdata ?? []);
-      if (mode === 'hide') assert.ok(!ids.includes(2)); else assert.ok(ids.includes(1) && ids.includes(2));
+      if (mode === 'hide') assert.ok(!ids.includes(2)); else if (mode === 'exclude') assert.deepEqual([...new Set(ids)], [2]); else assert.ok(ids.includes(1) && ids.includes(2));
       assert.ok(traces.some(trace => trace.marker?.symbol === 'star'));
       if (mode === 'dim') assert.ok(traces.some(trace => trace.marker?.opacity === 0.1));
-      if (mode === 'highlight') assert.ok(traces.some(trace => trace.marker?.symbol === 'diamond'));
+      if (mode === 'highlight') assert.ok(traces.some(trace => trace.marker?.size?.[0] === 13));
     });
   }
 }
 check('Pareto mark scope follows selected fronts, including empty selection', () => {
   const file = 'src/modules/Pareto/ParetoPage.tsx';
   const data = points.map((s, i) => ({ ...s, paretoFront: i + 1, extraProps: { objective: i } }));
-  assert.equal(extract<Structure[]>(file, 'visibleStructures', { structures: data, selectedFronts: new Set([1]), paretoKey: 'objective', fitnessValue }).length, 1);
-  assert.equal(extract(file, 'visibleStructures', { structures: data, selectedFronts: new Set(), paretoKey: 'objective', fitnessValue }).length, 0);
+  assert.equal(extract<Structure[]>(file, 'candidates', { structures: data, selectedFronts: new Set([1]), paretoKey: 'objective', valueX: fitnessValue, zLabel: undefined }).length, 1);
+  assert.equal(extract(file, 'candidates', { structures: data, selectedFronts: new Set(), paretoKey: 'objective', valueX: fitnessValue, zLabel: undefined }).length, 0);
   useChartSettingsStore.getState().setParetoSelectedFronts([]);
   assert.equal(useChartSettingsStore.getState().paretoSelectionInitialized, true);
 });

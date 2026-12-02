@@ -1,3 +1,4 @@
+import { useHullFilter } from './useHullFilter';
 import { fixedRelativeEnergy } from '@/domain/hull/displayMetric';
 /**
  * Energy ranking chart for fixed-composition calculations.
@@ -310,13 +311,13 @@ export function EnergyRankingChart({ structures, systemInfo, groupMap, showExpor
       `# compositionMode: varcomp`,
     ];
 
-    const body = buildCsvText(headers, rows as CsvRow[]);
+    const body = buildCsvText(headers, rows.filter(row => keep(row.EA_ID)) as CsvRow[]);
     const fullCsv = `\uFEFF${[...metaHeaders, '', body].join('\r\n')}`;
     const blob = new Blob([fullCsv], { type: 'text/csv;charset=utf-8;' });
     downloadBlob(blob, `${elements.join('-')}_energy_ranking_top${displayCount}.csv`);
   }
 
-  const chartTraces = [trace, userAddedTrace, ...(showTags ? tagOverlayTraces : []), ...eaOverlayTraces];
+  const { traces: chartTraces, keep, panel } = useHullFilter([trace, userAddedTrace, ...(showTags ? tagOverlayTraces : []), ...eaOverlayTraces]);
   const handleStructurePointClick = (structureId: number) => {
     if (onStructureClick) {
       const structure = structures.find((s) => Number((s as Structure & { _mergeSeq?: number })._mergeSeq ?? s.id) === structureId);
@@ -334,6 +335,7 @@ export function EnergyRankingChart({ structures, systemInfo, groupMap, showExpor
 
   return (
     <>
+      {panel}
       {/* Slider to control how many structures to display */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         <span style={{ fontSize: 13, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>

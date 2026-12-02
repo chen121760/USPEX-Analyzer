@@ -1,0 +1,5 @@
+ ID    Origin    Enthalpy   Parent-E   Parent-ID
+   1   Random      -2.970    -2.970  [         0]
+4018  Heredity     -2.340    -2.793  [2657  2609]
+6120  Heredity     -2.453    -2.793  [5328  5858]
+6430 Permutate     -2.503    -2.453  [      6120]

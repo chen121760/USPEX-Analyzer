@@ -1,0 +1,7 @@
+generation   number   num_atoms_all     energy   cell_volume   space_group            origin        parents   e_above_hull   opt_property   quasi_entropy   a_order   s_order
+         1        1      [4, 8, 16]   -648.489       202.763             1   RandSymFirstGen             []          5.076          5.076           0.203     2.695     2.055
+         1        2      [4, 8, 16]   -648.914       205.192             2   RandSymFirstGen             []          4.652          4.652           0.173     2.706     2.149
+         1        3      [4, 8, 16]   -646.932       206.013            12   RandSymFirstGen             []          6.634          6.634           0.140     3.132     2.603
+        14      608      [4, 8, 16]   -653.565       201.403            63      SoftMutation          [561]          0.000          0.000           0.090     3.655     3.207
+        25     1129      [4, 8, 16]   -652.933       202.027             6          Heredity   [1061, 1066]          2.129          2.129           0.203     3.074     2.344
+        26     1185      [4, 8, 16]   -655.062       201.062            62          keptBest         [1107]          0.000          0.000           0.140     3.199     2.640

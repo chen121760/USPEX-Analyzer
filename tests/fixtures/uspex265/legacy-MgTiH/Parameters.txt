@@ -1,0 +1,67 @@
+PARAMETERS EVOLUTIONARY ALGORITHM
+******************************************
+*      TYPE OF RUN AND SYSTEM            *
+******************************************
+USPEX : calculationMethod (USPEX, VCNEB, META)
+301   : calculationType (dimension: 0-3; molecule: 0/1; varcomp: 0/1)
+1     : AutoFrac
+
+% optType
+1 1201 [10]
+% EndOptType
+
+% atomType
+Mg Ti H
+% EndAtomType
+
+% numSpecies
+1 0 0
+0 1 0
+0 0 1  
+% EndNumSpecies
+
+6     : minAt
+16    : maxAt
+50   : firstGeneMax
+******************************************
+*               POPULATION               *
+******************************************
+120   : populationSize (how many individuals per generation)
+200  : initialPopSize 
+45   : numGenerations (how many generations shall be calculated)
+8     : stopCrit 
+0     : reoptOld 
+0.5   : bestFrac 
+******************************************
+*          VARIATION OPERATORS           *
+******************************************
+0.20   : fracDB
+0.50  : fracGene (fraction of generation produced by heredity)
+0.20  : fracRand (fraction of generation produced randomly from space groups)
+0.20  : fracTopRand
+0.40  : fracAtomsMut (fraction of the generation produced by softmutation)
+0.20  : fracLatMut (fraction of the generation produced by softmutation)
+0.20  : fracPerm
+*****************************************
+*   DETAILS OF AB INITIO CALCULATIONS   * 
+*****************************************
+% abinitioCode
+1 1 1 1 1 99
+% ENDabinit
+
+% KresolStart
+0.13 0.10 0.08 0.06 0.04 0.04
+% Kresolend
+
+% commandExecutable
+mpirun vasp_std > log
+mpirun vasp_std > log
+mpirun vasp_std > log
+mpirun vasp_std > log
+mpirun vasp_std > log
+python ~/bin/Tc_enthalpy.py > log.Tc
+% EndExecutable
+
+1       : whichCluster (0: no-job-script, 1: local submission, 2: remote submission)
+50      : numParallelCalcs
+10     : ExternalPressure

@@ -79,6 +79,7 @@ export interface SymmetryStatus {
 
 /** Complete structure record — merges all file sources */
 export interface Structure {
+  clusterResult?: { composition: string; energy: number; secondDifference?: number; incomplete: boolean; missing: string; magic: boolean };
   // --- Identity ---
   id: number;
   formula: string;
@@ -181,6 +182,9 @@ export interface ParsedFileStatus {
 
 /** Global system information derived from parsed files */
 export interface SystemInfo {
+  paretoObjectives?: string[];
+  paretoSourceGeneration?: number;
+  paretoRevision?: number;
   elements: string[];
   /** Independent USPEX composition-block labels (e.g. ["MgO", "HfO2"]). */
   componentLabels?: string[];
@@ -335,7 +339,7 @@ export interface ParsedParameters {
   /** Whether every declared numSpecies row is a valid non-negative integer block. */
   numSpeciesValid: boolean;
   calculationType: number;       // 3-digit: hundreds=dimension, tens=molecule, ones=varcomp
-  optType: number[];             // [1]=single-obj enthalpy, [1,1201]=multi-obj
+  optType: (number | string)[];             // [1]=single-obj enthalpy, [1,1201]=multi-obj
   isVarcomp: boolean;            // derived: calculationType % 10 === 1
   numComponents: number;         // independent composition components (numSpecies rows for varcomp, otherwise atomType count)
   externalPressure: number | null; // GPa, from "100 : ExternalPressure"
@@ -467,6 +471,10 @@ export interface AxisRangeSetting {
 export type USPEXFileType =
   | 'parameters'
   | 'extended_convex_hull'
+  | 'best_clusters'
+  | 'magic_clusters'
+  | 'individuals_extended'
+  | 'individuals_all'
   | 'good_structures'
   | 'good_structures_poscars'
   | 'individuals'

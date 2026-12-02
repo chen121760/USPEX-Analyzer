@@ -24,6 +24,11 @@ export function validateSystemInfo(value: unknown): asserts value is SystemInfo 
     || (value.externalPressure != null && (typeof value.externalPressure !== 'number' || !Number.isFinite(value.externalPressure)))) {
     throw new Error('Invalid project system information');
   }
+  if (value.paretoObjectives != null && (!Array.isArray(value.paretoObjectives)
+    || ![2, 3].includes(value.paretoObjectives.length)
+    || value.paretoObjectives.some(label => typeof label !== 'string' || !label.trim()))) {
+    throw new Error('Invalid Pareto objective labels');
+  }
   if (value.compositionBasis != null && (!Array.isArray(value.compositionBasis)
     || value.compositionBasis.some(row => !Array.isArray(row) || row.length !== (value.elements as unknown[]).length
       || row.some(n => typeof n !== 'number' || !Number.isFinite(n) || n < 0)))) {

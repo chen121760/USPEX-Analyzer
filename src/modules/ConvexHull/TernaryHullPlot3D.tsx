@@ -1,3 +1,4 @@
+import { useHullFilter } from './useHullFilter';
 import { useHullMetric } from './HullMetricContext';
 import { formationEnergy, formationEnergyUnit } from '@/domain/structure/formationEnergy';
 /**
@@ -404,7 +405,7 @@ export function TernaryHullPlot3D({
 
   // ── Build 3D traces ──
   // Mesh3d rendered BEFORE scatter3d so depth buffer occludes points behind the hull.
-  const traces: PlotlyData[] = [
+  const sourceTraces: PlotlyData[] = [
     // 1. Triangle base frame at z = minEForm
     {
       type: 'scatter3d',
@@ -609,6 +610,7 @@ export function TernaryHullPlot3D({
   ];
 
   // ── Layout ──
+  const { traces, keep, panel } = useHullFilter(sourceTraces);
   const layout: PlotlyLayout = {
     autosize: true,
     dragmode: 'turntable',
@@ -780,13 +782,14 @@ export function TernaryHullPlot3D({
     downloadCsv(
       `${components.join('-')}_ternary_3d_hull_${metric.name === 'Fitness' ? 'fitness' : 'Ed'}${tag}`,
       headers,
-      [...stableRows, ...unstableRows],
+      [...stableRows, ...unstableRows].filter(row => keep(row.EA_ID)),
     );
   }
 
   // ── UI ──
   return (
     <>
+      {panel}
       <div
         style={{
           display: 'flex',

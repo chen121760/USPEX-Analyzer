@@ -1,0 +1,50 @@
+PARAMETERS EVOLUTIONARY ALGORITHM
+******************************************
+*      TYPE OF RUN AND SYSTEM            *
+******************************************
+USPEX : calculationMethod (USPEX, VCNEB, META)
+300   : calculationType (dimension: 0-3; molecule: 0/1; varcomp: 0/1)
+
+% optType
+1
+% EndOptType
+
+% atomType
+Al O
+% EndAtomType
+
+% numSpecies
+2 3
+% EndNumSpecies
+
+10    : minAt
+20    : maxAt
+******************************************
+*               POPULATION               *
+******************************************
+20    : populationSize (how many individuals per generation)
+30    : initialPopSize 
+25    : numGenerations (how many generations shall be calculated)
+8     : stopCrit 
+0.6   : bestFrac 
+******************************************
+*          VARIATION OPERATORS           *
+******************************************
+0.50  : fracGene (fraction of generation produced by heredity)
+0.00  : fracRand (fraction of generation produced randomly from space groups)
+0.15  : fracPyxtal
+0.15  : fracTopRand
+0.20  : fracAtomsMut (fraction of the generation produced by softmutation)
+0.00  : fracLatMut (fraction of the generation produced by softmutation)
+0.00  : fracPerm
+
+*****************************************
+*   DETAILS OF AB INITIO CALCULATIONS   * 
+*****************************************
+% abinitioCode 
+0 0 0
+% ENDabinit
+
+0       : whichCluster
+
+2      : sleepSeconds

@@ -1,0 +1,9 @@
+# It contains the all the information in extendedConvexHull.pdf
+# X axis: Composition 
+# Y axis: Formation energy relative to the substance
+# Fitness: its distance to the convex hull (eV/block)
+  ID   Compositions    Enthalpies     Volumes     Fitness   SYMM    X        Y     
+                       (eV/atom)    (A^3/atom)   (eV/block)              (eV/block) 
+6430  [   1  0  8 ]     -2.5028       5.3513      0.2581      1   0.674 -0.500   0.1468
+6120  [   1  0  8 ]     -2.4525       5.6118      0.3084      2   0.674 -0.500   0.1970
+4018  [   1  0  5 ]     -2.3397       7.2832      0.3244      1   0.577 -0.500   0.1574

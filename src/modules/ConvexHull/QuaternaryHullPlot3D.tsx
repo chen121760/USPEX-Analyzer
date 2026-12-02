@@ -1,3 +1,4 @@
+import { useHullFilter } from './useHullFilter';
 import { useHullMetric } from './HullMetricContext';
 import { formationEnergy, formationEnergyUnit } from '@/domain/structure/formationEnergy';
 /**
@@ -745,7 +746,7 @@ export function QuaternaryHullPlot3D({
   }, [structures, coordMap, markEaInput, getHoverText]);
 
   // ── Build renderer-neutral traces ──
-  const traces: PlotlyData[] = useMemo(() => {
+  const sourceTraces: PlotlyData[] = useMemo(() => {
     const ts: PlotlyData[] = [];
 
     // 1a. Envelope surface (mesh3d) — external hull boundary faces
@@ -914,6 +915,7 @@ export function QuaternaryHullPlot3D({
   ]);
 
   // ── Layout ──
+  const { traces, keep, panel } = useHullFilter(sourceTraces);
   const layout: Partial<PlotlyLayout> = useMemo(() => {
     const plotlyTheme = getPlotlyTheme(theme);
 
@@ -971,7 +973,7 @@ export function QuaternaryHullPlot3D({
     const energyUnit = formationEnergyUnit(systemInfo);
     const tag = fitnessMax.toFixed(3).replace('.', 'p');
     const headers = ['EA', 'Formula', 'Composition', `E_form(${energyUnit})`, metric.header, 'SpaceGroup', 'Generation', 'Origin'];
-    const rows = allPts.map((p) => ({
+    const rows = allPts.filter(p => keep(p.id)).map((p) => ({
       EA: String(p.id),
       Formula: p.formula,
       Composition: `[${p.s.composition.join(', ')}]`,
@@ -986,7 +988,7 @@ export function QuaternaryHullPlot3D({
       headers,
       rows,
     );
-  }, [stablePts, unstablePts, userAddedPts, systemInfo, fitnessMax]);
+  }, [stablePts, unstablePts, userAddedPts, systemInfo, fitnessMax, keep]);
 
   // ── Config ──
   const config = useMemo(() => ({
@@ -997,6 +999,7 @@ export function QuaternaryHullPlot3D({
 
   return (
     <div>
+      {panel}
       {/* Fitness slider */}
       <div
         style={{

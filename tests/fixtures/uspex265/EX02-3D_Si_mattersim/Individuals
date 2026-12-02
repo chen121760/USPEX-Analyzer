@@ -1,0 +1,7 @@
+generation   number   num_atoms_all    energy   cell_volume   space_group           origin   parents   e_above_hull   opt_property   quasi_entropy   a_order   s_order
+         1        1             [8]   -40.852       125.644            10   PyxtalFirstGen        []          2.424          2.424           0.000     2.883     2.888
+         1        2             [8]   -41.265       169.883             1   PyxtalFirstGen        []          2.011          2.011           0.134     2.263     1.957
+         1        3             [8]   -40.987       120.697           191   PyxtalFirstGen        []          2.289          2.289           0.000     3.447     3.451
+         1        6             [8]   -43.276       163.526           227   PyxtalFirstGen        []          0.000          0.000           0.000     4.245     4.248
+         2       35             [8]   -43.226       164.042           194           Pyxtal        []          0.050          0.050           0.000     3.783     3.787
+        13      294             [8]   -42.789       167.652            65         Heredity [275, 266]         0.487          0.487           0.012     2.844     2.818

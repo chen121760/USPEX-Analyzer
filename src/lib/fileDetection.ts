@@ -14,7 +14,14 @@ const FILENAME_MAP: Record<string, USPEXFileType> = {
   'extended_convex_hull': 'extended_convex_hull',
   'goodstructures': 'good_structures',
   'goodstructures_poscars': 'good_structures_poscars',
+  'best_clusters': 'best_clusters',
+  'magic_clusters': 'magic_clusters',
+  'individuals_extended': 'individuals_extended',
+  'individuals_all': 'individuals_all',
   'individuals': 'individuals',
+  'good_structures': 'good_structures',
+  'good_structures_poscars': 'good_structures_poscars',
+  'pareto.tsv': 'pareto_ranking',
   'pareto_ranking': 'pareto_ranking',
   'mlproperties': 'ml_properties',
   'origin': 'origin',
@@ -30,6 +37,10 @@ const FILE_INFO: Record<USPEXFileType, { displayKey: string; descKey: string; re
   extended_convex_hull:        { displayKey: 'files.extendedHull',      descKey: 'files.extendedHullDesc',      required: false },
   good_structures:             { displayKey: 'files.goodStructures',    descKey: 'files.goodStructuresDesc',    required: false },
   good_structures_poscars:     { displayKey: 'files.goodStructuresPoscars', descKey: 'files.goodStructuresPoscarsDesc', required: false },
+  best_clusters: { displayKey: 'best_clusters', descKey: 'best_clusters', required: false },
+  magic_clusters: { displayKey: 'magic_clusters', descKey: 'magic_clusters', required: false },
+  individuals_extended:        { displayKey: 'Individuals_extended', descKey: 'files.individualsDesc', required: false },
+  individuals_all:             { displayKey: 'Individuals_all', descKey: 'files.individualsDesc', required: false },
   individuals:                 { displayKey: 'files.individuals',       descKey: 'files.individualsDesc',       required: true },
   pareto_ranking:              { displayKey: 'files.pareto',            descKey: 'files.paretoDesc',            required: false },
   ml_properties:               { displayKey: 'files.mlProperties',      descKey: 'files.mlPropertiesDesc',      required: false },
@@ -79,6 +90,11 @@ export function detectFileType(file: File, content: string): DetectedFile {
   ) {
     const info = FILE_INFO.parameters;
     return { ...base, type: 'parameters', confidence: 0.9, displayName: info.displayKey, description: info.descKey };
+  }
+
+  if (/^\s*Number\s+Generation\s+Front\s+Objective_1\b/im.test(firstKB)) {
+    const info = FILE_INFO.pareto_ranking;
+    return { ...base, type: 'pareto_ranking', confidence: 0.95, displayName: info.displayKey, description: info.descKey };
   }
 
   if (/^\s*generation\s+number\s+num_atoms_all\s+energy/m.test(firstKB)) {
