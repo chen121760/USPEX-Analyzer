@@ -1,6 +1,6 @@
 # USPEX Analyzer —— v1.5.5
 
-A browser-based analysis tool for USPEX crystal structure prediction outputs. Supports 3D bulk, 2D structure search, and variable/fixed-composition calculations. **Now compatible with both USPEX 10.5/10.6 and USPEX 25** — the tool auto-detects your data format and adapts file requirements accordingly. Upload your USPEX output files and interactively explore, visualize, filter, and export your results — all without installing anything.
+A browser-based analysis tool for USPEX crystal structure prediction outputs. Supports 3D bulk, 2D structure search, and variable/fixed-composition calculations. **Supports USPEX 10.5/10.6, 25, and 26.5** — the tool auto-detects your data format and adapts file requirements accordingly. Upload your USPEX output files and interactively explore, visualize, filter, and export your results — all without installing anything.
 
 **Live Demo**: [https://chen121760.github.io/USPEX-Analyzer/](https://chen121760.github.io/USPEX-Analyzer/)
 
@@ -13,6 +13,12 @@ A browser-based analysis tool for USPEX crystal structure prediction outputs. Su
 **[Watch the overview](https://chen121760.github.io/USPEX-Analyzer/promo/)** · English narration · 1080p · 1 min
 
 [Download MP4](https://chen121760.github.io/USPEX-Analyzer/promo/uspex-analyzer-promo-en.mp4) · [English subtitles](public/promo/uspex-analyzer-promo-en.srt)
+
+## USPEX 26.5 support
+
+- Import two- and three-objective Pareto rankings from `Pareto_ranking` or `pareto.tsv`. The 2D and 3D plots use the objective names, units, optimization directions, and global front numbers from the file.
+- Import extended structure properties and variable-composition cluster results, including `002` searches. Cluster records are linked by structure ID.
+- Tested with [samples from 13 official examples and five-generation dual- and triple-objective MatterSim runs](tests/fixtures/uspex265/README.md).
 
 ## What's New in v1.5.5
 
@@ -70,9 +76,9 @@ See [CHANGELOG](CHANGELOG) for version history and the [fix verification report]
 
 ## Supported USPEX Files
 
-The tool auto-detects whether your data comes from USPEX 10.5 (legacy format) or USPEX 25 and adapts file requirements accordingly.
+The importer detects the file format and applies the corresponding core-file requirements.
 
-### USPEX 10.5 — Core files (all 4 required)
+### USPEX 10.5/10.6 — Core files (all 4 required)
 
 | File | Description |
 |------|-------------|
@@ -81,24 +87,26 @@ The tool auto-detects whether your data comes from USPEX 10.5 (legacy format) or
 | `Parameters.txt` | Element information and run metadata |
 | `gatheredPOSCARS` | Relaxed crystal structures in POSCAR format |
 
-### USPEX 25 — Core files (minimum 2)
+### USPEX 25 and 26.5 — Core files (minimum 2)
 
 | File | Description |
 |------|-------------|
-| `Individuals` | All predicted structures with USPEX25 column schema (`generation number num_atoms_all energy ...`) |
+| `Individuals` | All predicted structures with the newer column schema (`generation number num_atoms_all energy ...`) |
 | `gatheredPOSCARS` | Relaxed crystal structures in POSCAR format (`number=ID` markers) |
 
-### Optional files (workflow-specific, both versions)
+### Optional files by workflow
 
 | File | Description | When to upload |
 |------|-------------|----------------|
 | `extended_convex_hull` | Convex hull data for variable-composition calculations | Upload for variable-composition searches |
 | `Pareto_ranking` or `pareto.tsv` (26.5) | Ranking results for multi-objective optimization | Upload for multi-objective runs |
+| `Individuals_extended` | Additional per-structure properties | Include when available in 26.5 outputs |
+| `best_clusters`, `magic_clusters` | Selected cluster results | Include for 26.5 cluster searches |
 | `MLProperties` | ML-predicted properties from elastic-modulus machine-learning models | Upload for `optType 1201–1207` |
 
 ### Notes
 
 - If the run is a variable-composition calculation, also upload `extended_convex_hull`.
-- If the run is a multi-objective optimization, also upload `Pareto_ranking`.
+- If the run is a multi-objective optimization, also upload `Pareto_ranking` (or `pareto.tsv` for 26.5).
 - If the run uses the elastic-modulus machine-learning model (`optType 1201–1207`), you may also upload `MLProperties`.
 
