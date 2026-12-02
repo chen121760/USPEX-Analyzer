@@ -1,0 +1,9 @@
+% species
+CO2
+% EndSpecies
+
+% numSpecies
+4
+% EndNumSpecies
+
+1 : d3

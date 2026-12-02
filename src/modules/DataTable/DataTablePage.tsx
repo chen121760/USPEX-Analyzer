@@ -389,6 +389,20 @@ export function DataTablePage() {
       });
     }
 
+    if (systemInfo?.calculationType === 2) {
+      cols.push(
+        { id: 'clusterComposition', header: 'Composition', accessorFn: s => s.clusterResult?.composition },
+        { id: 'clusterEnergy', header: 'E_min (eV)', accessorFn: s => s.clusterResult?.energy },
+        { id: 'clusterDifference', header: 'd2Emin (eV)', accessorFn: s => s.clusterResult?.secondDifference,
+          cell: ({ row }) => {
+            const c = row.original.clusterResult;
+            return c?.secondDifference == null ? '—' : String(c.secondDifference) + (c.incomplete ? '*' : '');
+          } },
+        { id: 'clusterMissing', header: 'Missing', accessorFn: s => s.clusterResult?.missing },
+        { id: 'clusterMagic', header: 'magic_clusters', accessorFn: s => s.clusterResult?.magic ? '✓' : '' },
+      );
+    }
+
     // Pareto front column (conditional)
     if (hasPareto) {
       cols.push({
@@ -421,7 +435,7 @@ export function DataTablePage() {
         size: 150,
         cell: ({ getValue }) => {
           const v = getValue<number>();
-          if (isSecondObjectiveColumn) return Number.isFinite(v) ? v.toFixed(4) : '—';
+          if (isSecondObjectiveColumn || key.endsWith('-Pareto_ranking') || key === 'opt_property' || key === 'energy_per_atom') return Number.isFinite(v) ? v.toFixed(4) : '—';
           return v >= 0 ? v.toFixed(4) : '—';
         },
       });

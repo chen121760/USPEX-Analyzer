@@ -59,7 +59,8 @@ function hasUspex25Schema(fileContents: Map<USPEXFileType, string>): boolean {
   const poscars = fileContents.get('gathered_poscars') ?? '';
   const hull = fileContents.get('extended_convex_hull') ?? '';
 
-  return /^\s*generation\s+number\s+num_atoms_all\s+energy/m.test(individuals) ||
+  return fileContents.has('individuals_extended') || fileContents.has('individuals_all') ||
+    /^\s*generation\s+number\s+num_atoms_all\s+energy/m.test(individuals) ||
     /^number=\d+\b/m.test(poscars) ||
     /^\s*generation\s+number\s+num_atoms_all\s+energy.*\be_above_hull\b/m.test(hull);
 }
@@ -214,6 +215,8 @@ export function UploadPage() {
   };
 
   const isUspex25Schema = hasUspex25Schema(fileContents);
+  const individualsType = (['individuals', 'individuals_extended', 'individuals_all'] as const)
+    .find(type => fileContents.has(type));
   const canStartLegacy =
     fileContents.has('individuals') &&
     fileContents.has('origin') &&
@@ -221,7 +224,7 @@ export function UploadPage() {
     fileContents.has('gathered_poscars');
   const canStartUspex25 =
     isUspex25Schema &&
-    fileContents.has('individuals') &&
+    individualsType !== undefined &&
     fileContents.has('gathered_poscars');
   const canStart = canStartLegacy || canStartUspex25;
   const startAnalysis = async () => {
@@ -266,12 +269,12 @@ export function UploadPage() {
   };
 
   const requiredFiles: USPEXFileType[] = isUspex25Schema
-    ? ['individuals', 'gathered_poscars']
+    ? [individualsType ?? 'individuals', 'gathered_poscars']
     : ['individuals', 'gathered_poscars', 'origin', 'parameters'];
   const filesByType = new Map(detectedFiles.map(file => [file.type, file]));
   const missingFiles = requiredFiles.filter(type => !filesByType.has(type));
   const hasFormatSource = filesByType.has('individuals') || filesByType.has('gathered_poscars');
-  const detectedVersion = isUspex25Schema ? 'USPEX 25' : hasFormatSource ? 'USPEX 10.5 / 10.6' : t('upload.detected');
+  const detectedVersion = isUspex25Schema ? 'USPEX 25 / 26.5' : hasFormatSource ? 'USPEX 10.5 / 10.6' : t('upload.detected');
 
   return (
     <main className="upload-home">

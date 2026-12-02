@@ -1,0 +1,7 @@
+generation   number       energy   energy_per_atom   num_atoms_all   expected_origin            origin        parents
+         1        1   -1481.5515          -29.6310    [10, 10, 30]   RandSymFirstGen   RandSymFirstGen             []
+         1        2   -1484.8454          -29.6969    [10, 10, 30]   RandSymFirstGen   RandSymFirstGen             []
+         1        3   -1480.1964          -29.6039    [10, 10, 30]   RandSymFirstGen   RandSymFirstGen             []
+        16      576   -1500.3323          -30.0066    [10, 10, 30]          Heredity          Heredity     [550, 547]
+        25      876   -1495.5169          -29.9103    [10, 10, 30]      SoftMutation      SoftMutation          [848]
+        55     1936   -1495.4339          -29.9087    [10, 10, 30]          Heredity          Heredity   [1912, 1906]

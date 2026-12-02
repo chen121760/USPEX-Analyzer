@@ -1,0 +1,49 @@
+******************************************
+*      TYPE OF RUN AND SYSTEM            *
+******************************************
+USPEX  : calculationMethod (USPEX, VCNEB, META)
+300    : calculationType (dimension: 0-3; molecule: 0/1; varcomp: 0/1)
+
+% optType
+1
+% EndOptType
+
+% atomType
+Mg Al O
+% EndAtomType
+
+% numSpecies
+2 4 8
+% EndNumSpecies
+******************************************
+*               POPULATION               *
+******************************************
+30    : populationSize 
+30    : initialPopSize 
+60    : numGenerations 
+20    : stopCrit 
+0.6   : bestFrac 
+
+******************************************
+*          VARIATION OPERATORS           *
+******************************************
+0.40  : fracGene
+0.10  : fracRand
+0.10  : fracTopRand
+0.10  : fracPyxtal
+0.10  : fracPerm
+0.00  : fracTransMut
+0.20  : fracAtomsMut
+
+*****************************************
+*   DETAILS OF AB INITIO CALCULATIONS   *
+*****************************************
+% abinitioCode
+0 0 0
+% ENDabinit
+
+16     : numParallelCalcs
+4      : coresPerJob
+0      : whichCluster
+
+5      : sleepSeconds

@@ -1,0 +1,7 @@
+generation   number   num_atoms_all    energy   cell_volume   space_group                   origin   parents   e_above_hull   opt_property   quasi_entropy   a_order   s_order
+         1        1             [8]   -39.091       118.640           123   PyxtalFirstGenParallel        []          0.438          2.000           0.000     2.666     2.672
+         1        2             [8]   -38.479       118.640           122   PyxtalFirstGenParallel        []          1.050          2.000           0.000     2.512     2.518
+         1        3             [8]   -37.804       118.640           194   PyxtalFirstGenParallel        []          1.725          3.000           0.090     2.795     2.483
+         1        4             [8]   -24.549       118.640           174   PyxtalFirstGenParallel        []         14.980          2.000           0.223     2.680     1.894
+         1        5             [8]    28.890       118.640           123   PyxtalFirstGenParallel        []         68.419          3.000           0.000     4.219     4.223
+         1        6             [8]   -39.529       118.640             7   PyxtalFirstGenParallel        []          0.000          1.000           0.009     2.140     2.131

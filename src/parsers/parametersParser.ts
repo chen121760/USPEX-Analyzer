@@ -35,22 +35,27 @@ function parseNumSpecies(
 
 /**
  * Parse the % optType ... % EndOptType block.
- * Returns an array of integer codes, e.g. [1] or [1, 1201].
+ * Preserve named objectives and expressions alongside legacy numeric codes.
  */
-function parseOptType(content: string): number[] {
+function parseOptType(content: string): (number | string)[] {
   const match = content.match(
     /%\s*optType\s*\n([\s\S]*?)\n\s*%\s*EndOptType/i
   );
   if (!match) return [1]; // default: single-objective enthalpy
 
-  const nums = match[1].trim().split(/\s+/).map(Number).filter((n) => !isNaN(n));
-  return nums.length > 0 ? nums : [1];
+  const tokens = match[1].replace(/\[[^\]]*\]/g, '').trim().split(/\s+/).filter(Boolean);
+  return tokens.map(token => Number.isFinite(Number(token)) ? Number(token) : token);
 }
 
 /**
  * Extract calculationType from a line like "301   : calculationType ..."
  */
 function parseCalculationType(content: string): number {
+  // A native JSON-form YAML run writes its canonical configuration to Parameters.txt.
+  if (content.trimStart().startsWith('{')) {
+    const code: unknown = JSON.parse(content)?.run?.mode?.calculation_type;
+    if (typeof code === 'string' && /^\d{3}$/.test(code)) return Number(code);
+  }
   const match = content.match(/(\d{3})\s*:\s*calculationType\b/i);
   return match ? parseInt(match[1], 10) : 0;
 }
@@ -91,7 +96,7 @@ export function parseParameters(content: string): ParsedParameters {
   const calculationType = parseCalculationType(content);
   const optType = parseOptType(content);
   const isVarcomp = calculationType > 0
-    ? (calculationType % 10) === 1
+    ? (calculationType % 10) === 1 || calculationType === 2
     : false;
   const parsedNumSpecies = parseNumSpecies(content, elements.length);
   const componentCompositions = parsedNumSpecies.rows;

@@ -1,0 +1,7 @@
+generation   number      energy   energy_per_atom   num_atoms_all   expected_origin            origin       parents
+         1        1   -108.4921          -10.8492         [10, 0]   RandSymFirstGen   RandSymFirstGen            []
+         1        2    -57.1852           -6.3539          [0, 9]   RandSymFirstGen   RandSymFirstGen            []
+         1        3    -95.7222           -9.5722          [7, 3]   RandSymFirstGen   RandSymFirstGen            []
+         2      264   -104.8201           -6.5513         [0, 16]     Transmutation     Transmutation          [41]
+        19     2384    -86.7937          -10.8492          [8, 0]          Heredity          Heredity    [737, 575]
+        27     3426   -101.9740           -8.4978          [4, 8]      TransferBest      TransferBest         [575]

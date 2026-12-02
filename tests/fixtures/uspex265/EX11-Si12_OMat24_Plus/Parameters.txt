@@ -1,0 +1,22 @@
+000 : calculationType
+
+% atomType
+Si
+% EndAtomType
+
+% numSpecies
+12
+% EndNumSpecies
+
+dpa4 : potential
+omat24 : potentialFamily
+plus : potentialTier
+
+0 : whichCluster
+1 : bindCPUs
+1 : coresPerJob
+16 : numParallelCalcs
+
+% allowedCPUs
+0 6 8 9 10 11 12 13 14 15 96 97 98 99 100 101
+% EndAllowedCPUs

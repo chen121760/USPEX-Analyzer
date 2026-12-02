@@ -33,6 +33,19 @@ export function ParetoPage() {
   const objName = systemInfo?.secondObjectiveName || 'Second Objective';
   const paretoKey = objName !== 'Second Objective' ? `${objName}-Pareto_ranking` : null;
 
+  const labels = systemInfo?.paretoObjectives;
+  const xLabel = labels?.[0] ?? 'Fitness';
+  const zLabel = labels?.[2];
+  type Point = typeof structures[number];
+  const valueX = (s: Point) => labels ? s.extraProps?.[xLabel + '-Pareto_ranking'] : fitnessValue(s);
+  const valueZ = (s: Point) => zLabel ? s.extraProps?.[zLabel + '-Pareto_ranking'] : undefined;
+  const coords = (points: Point[]) => ({
+    x: points.map(valueX),
+    y: points.map(s => s.extraProps?.[paretoKey!]),
+    ...(zLabel ? { z: points.map(valueZ) } : {}),
+    type: zLabel ? 'scatter3d' : 'scatter',
+  });
+
   // Get available front numbers
   const frontNumbers = useMemo(() => {
     const fronts = new Set<number>();
@@ -77,14 +90,15 @@ export function ParetoPage() {
 
     return (
       `EA${s.id}: ${formulaToHtml(s.formula)}<br>` +
-      `Fitness: ${fitnessValue(s)?.toFixed(4) ?? '—'}<br>` +
+      `${xLabel}: ${valueX(s)?.toFixed(4) ?? '—'}<br>` +
       `${objName}: ${typeof objectiveValue === 'number' ? objectiveValue.toFixed(3) : '—'}<br>` +
+      (zLabel ? `${zLabel}: ${valueZ(s)}<br>` : '') +
       `SG: ${s.spaceGroup} | Origin: ${s.origin}`
     );
   };
 
   const visibleStructures = structures.filter(s => selectedFronts.has(s.paretoFront)
-    && fitnessValue(s) !== undefined && paretoKey != null && Number.isFinite(s.extraProps?.[paretoKey]));
+    && Number.isFinite(valueX(s)) && (!zLabel || Number.isFinite(valueZ(s))) && paretoKey != null && Number.isFinite(s.extraProps?.[paretoKey]));
   const traces: PlotlyData[] = [];
 
   if (paretoKey != null) {
@@ -93,15 +107,13 @@ export function ParetoPage() {
 
       const pts = visibleStructures
         .filter((s) => s.paretoFront === front && s.extraProps?.[paretoKey] != null)
-        .sort((a, b) => (a.fitness ?? 0) - (b.fitness ?? 0));
+        .sort((a, b) => (valueX(a) ?? 0) - (valueX(b) ?? 0));
 
       const color = plotTheme.frontColors[(front - 1) % plotTheme.frontColors.length];
 
       traces.push({
-        x: pts.map((s) => s.fitness),
-        y: pts.map((s) => s.extraProps![paretoKey]),
-        mode: showLines ? ('markers+lines' as const) : ('markers' as const),
-        type: 'scatter' as const,
+        ...coords(pts),
+        mode: showLines && !zLabel ? ('markers+lines' as const) : ('markers' as const),
         name: `Front ${front}`,
         marker: { color, size: 8 },
         line: showLines ? { color, width: 1.5, dash: 'dot' } : undefined,
@@ -124,9 +136,8 @@ export function ParetoPage() {
       const tagged = allParetoVisible.filter((s) => s.tags.includes(tagId));
       if (tagged.length === 0) continue;
       traces.push({
-        x: tagged.map((s) => s.fitness),
-        y: tagged.map((s) => s.extraProps![paretoKey]),
-        mode: 'markers', type: 'scatter',
+        ...coords(tagged),
+        mode: 'markers',
         name: `★ ${t(tagDef.nameKey)}`,
         marker: { symbol: 'star', size: 14, color: tagDef.color, line: { width: 1, color: 'white' } },
         text: tagged.map(getStructureHoverText),
@@ -141,9 +152,8 @@ export function ParetoPage() {
       const eaMarked = allParetoVisible.filter((s) => eaIds.has(s.id));
       if (eaMarked.length > 0) {
         traces.push({
-          x: eaMarked.map((s) => s.fitness),
-          y: eaMarked.map((s) => s.extraProps![paretoKey]),
-          mode: 'markers', type: 'scatter',
+          ...coords(eaMarked),
+          mode: 'markers',
           name: t('mark.eaSearchName'),
           marker: { symbol: 'star', size: 14, color: '#FFD700', line: { width: 1, color: 'white' } },
           text: eaMarked.map(getStructureHoverText),
@@ -169,8 +179,11 @@ export function ParetoPage() {
   const layout: any = {
     font: CHART_FONT,
     title: { text: `${systemInfo?.elements.join('-')} ${t('pareto.title')}`, font: { size: 15, color: pt.titleColor } },
-    xaxis: { title: { text: t('pareto.xAxis'), font: titleFont }, ...axisStyle },
+    xaxis: { title: { text: labels ? xLabel : t('pareto.xAxis'), font: titleFont }, ...axisStyle },
     yaxis: { title: { text: objName, font: titleFont }, ...axisStyle },
+    scene: zLabel ? {
+      xaxis: { title: { text: xLabel } }, yaxis: { title: { text: objName } }, zaxis: { title: { text: zLabel } },
+    } : undefined,
     hovermode: 'closest' as const,
     showlegend: true,
     legend: {
@@ -202,9 +215,10 @@ export function ParetoPage() {
     const series = selectedSorted.map((front) => {
       const pts = visibleStructures
         .filter((s) => s.paretoFront === front && s.extraProps?.[paretoKey] != null)
-        .sort((a, b) => (a.fitness ?? 0) - (b.fitness ?? 0))
+        .sort((a, b) => (valueX(a) ?? 0) - (valueX(b) ?? 0))
         .map((s) => ({
-          'Fitness': s.fitness,
+          [xLabel]: valueX(s)!,
+          ...(zLabel ? { [zLabel]: valueZ(s)! } : {}),
           [objName]: s.extraProps![paretoKey],
           'EA_ID': s.id,
           'Formula': s.formula,
@@ -214,9 +228,9 @@ export function ParetoPage() {
       return {
         label: `Front${front}`,
         points: pts,
-        xKey: 'Fitness',
+        xKey: xLabel,
         yKey: objName,
-        metaKeys: ['EA_ID', 'Formula', 'SpaceGroup', 'Origin'],
+        metaKeys: [...(zLabel ? [zLabel] : []), 'EA_ID', 'Formula', 'SpaceGroup', 'Origin'],
       };
     });
     const frontTag = selectedSorted.join('-');
@@ -268,10 +282,10 @@ export function ParetoPage() {
             ))}
           </div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--color-text-secondary)' }}>
+          {!zLabel && <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--color-text-secondary)' }}>
             <input type="checkbox" checked={showLines} onChange={(e) => setShowLines(e.target.checked)} />
             {t('pareto.connectLine')}
-          </label>
+          </label>}
         </div>
       </div>
     </div>

@@ -1,0 +1,7 @@
+generation   number      energy   energy_per_atom   num_atoms_all           expected_origin                    origin        parents
+         1        1     -1.5480           -1.5480          [0, 1]    PyxtalFirstGenParallel    PyxtalFirstGenParallel             []
+         1        2     -9.8045           -4.9022          [0, 2]    PyxtalFirstGenParallel    PyxtalFirstGenParallel             []
+         1        3    -10.9979           -3.6660          [0, 3]    PyxtalFirstGenParallel    PyxtalFirstGenParallel             []
+         1        6     -0.8262           -0.8262          [1, 0]    PyxtalFirstGenParallel    PyxtalFirstGenParallel             []
+         1      132     -9.8045           -4.9022          [0, 2]    PyxtalFirstGenParallel    PyxtalFirstGenParallel             []
+        22     3956    -33.3591           -5.5598          [1, 5]      constrainedHereditiy      constrainedHereditiy    [823, 2638]

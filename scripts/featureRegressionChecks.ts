@@ -202,8 +202,8 @@ for (const file of [beta, explorer]) {
 check('Pareto mark scope follows selected fronts, including empty selection', () => {
   const file = 'src/modules/Pareto/ParetoPage.tsx';
   const data = points.map((s, i) => ({ ...s, paretoFront: i + 1, extraProps: { objective: i } }));
-  assert.equal(extract<Structure[]>(file, 'visibleStructures', { structures: data, selectedFronts: new Set([1]), paretoKey: 'objective', fitnessValue }).length, 1);
-  assert.equal(extract(file, 'visibleStructures', { structures: data, selectedFronts: new Set(), paretoKey: 'objective', fitnessValue }).length, 0);
+  assert.equal(extract<Structure[]>(file, 'visibleStructures', { structures: data, selectedFronts: new Set([1]), paretoKey: 'objective', valueX: fitnessValue, zLabel: undefined }).length, 1);
+  assert.equal(extract(file, 'visibleStructures', { structures: data, selectedFronts: new Set(), paretoKey: 'objective', valueX: fitnessValue, zLabel: undefined }).length, 0);
   useChartSettingsStore.getState().setParetoSelectedFronts([]);
   assert.equal(useChartSettingsStore.getState().paretoSelectionInitialized, true);
 });

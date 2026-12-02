@@ -1,0 +1,5 @@
+Pareto  ID   Origin     Composition     Enthalpy   Volume  Density  ML_Bulk_Modul  ConvexHull  KPOINTS   SYMM  Q_entr A_order S_order 
+front                                   eV/atom    (A^3)  (g/cm^3)
+  1   4018   Heredity   [   1  0  5 ]    -2.340    43.699   1.115      169.515        0.324    [ 1  1  1]   1    0.243  2.036  1.450  
+  2   6430  Permutate   [   1  0  8 ]    -2.503    48.161   1.116      158.869        0.258    [ 1  1  1]   1    0.181  1.849  1.481  
+  3   6120   Heredity   [   1  0  8 ]    -2.453    50.506   1.064      148.011        0.308    [ 1  1  1]   2    0.176  1.975  1.598  

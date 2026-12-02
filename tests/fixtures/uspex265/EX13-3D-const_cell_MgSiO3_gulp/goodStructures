@@ -1,0 +1,4 @@
+generation   number   num_atoms_all      energy   cell_volume                    origin   e_above_hull   opt_property   space_group
+         9      265      [4, 4, 12]   -274.4290      123.3207                  Heredity         0.0000         0.0000            63
+        13      362      [4, 4, 12]   -272.4838      123.3207           RandSymParallel         1.9452         1.9452             6
+         4      118      [4, 4, 12]   -272.3470      123.3207                  Heredity         2.0820         2.0820             6

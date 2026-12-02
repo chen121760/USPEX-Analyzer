@@ -1,0 +1,7 @@
+generation   number   num_atoms_all    energy   cell_volume   space_group                      origin   parents   e_above_hull   opt_property   quasi_entropy   a_order   s_order
+         1        1    [2, 2, 4, 8]   -24.142       155.818             2              PyxtalFirstGen        []          0.335          0.335           0.147     2.077     1.742
+         1        2    [2, 2, 4, 8]   -24.305       163.322             1              PyxtalFirstGen        []          0.172          0.172           0.195     2.141     1.711
+         1        3    [2, 2, 4, 8]   -24.332       152.901             7              PyxtalFirstGen        []          0.145          0.145           0.146     2.120     1.800
+         2       22    [2, 2, 4, 8]   -24.455       168.945            18                    Rotation       [6]          0.022          0.022           0.077     2.413     2.272
+         3       36    [2, 2, 4, 8]   -24.455       149.506             1                      Pyxtal        []          0.022          0.022           0.139     2.225     1.920
+         5       87    [2, 2, 4, 8]   -24.477       153.894            18                    keptBest      [63]          0.000          0.000           0.074     2.343     2.203

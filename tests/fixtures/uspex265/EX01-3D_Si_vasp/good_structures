@@ -1,0 +1,4 @@
+generation   number   num_atoms_all     energy   cell_volume            origin   e_above_hull   opt_property   space_group
+        15      350             [8]   -43.3772      163.5970          keptBest         0.0000         0.0000             1
+        13      291             [8]   -43.3646      163.5490      SoftMutation         0.0125         0.0111             1
+         4       90             [8]   -43.2881      163.6211          Heredity         0.0891         0.0861            62

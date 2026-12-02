@@ -1,0 +1,7 @@
+generation   number     energy   energy_per_atom   num_atoms_all   expected_origin           origin   parents
+         1        1   -40.8520           -5.1065             [8]    PyxtalFirstGen   PyxtalFirstGen        []
+         1        2   -41.2649           -5.1581             [8]    PyxtalFirstGen   PyxtalFirstGen        []
+         1        3   -40.9865           -5.1233             [8]    PyxtalFirstGen   PyxtalFirstGen        []
+         1        6   -43.2760           -5.4095             [8]    PyxtalFirstGen   PyxtalFirstGen        []
+         2       35   -43.2261           -5.4033             [8]            Pyxtal           Pyxtal        []
+        13      294   -42.7892           -5.3486             [8]          Heredity         Heredity [275, 266]

@@ -80,6 +80,7 @@ export function normalizeStructure(structure: StructureLike): Structure {
 
   return {
     id: structure.id,
+    clusterResult: structure.clusterResult && { ...structure.clusterResult },
     formula: structure.formula ?? `ID${structure.id}`,
     composition: cloneNumberArray(structure.composition),
     generation: structure.generation ?? 0,

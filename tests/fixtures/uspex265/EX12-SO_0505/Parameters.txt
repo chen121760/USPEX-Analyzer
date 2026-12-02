@@ -1,0 +1,28 @@
+002 : calculationType
+
+% atomType
+Si O
+% EndAtomType
+
+% numSpecies
+1 0
+0 1
+% EndNumSpecies
+
+% compositionRanges
+0 5
+0 5
+% EndCompositionRanges
+
+dpa4 : potential
+omat24 : potentialFamily
+plus : potentialTier
+
+0 : whichCluster
+1 : bindCPUs
+1 : coresPerJob
+118 : numParallelCalcs
+
+% allowedCPUs
+129 130 131 132 134 135 138 139 141 32 160 33 161 34 162 35 163 36 164 38 166 39 167 194 196 197 198 199 72 200 73 201 74 202 75 203 76 204 77 205 206 207 144 145 146 147 20 148 21 149 22 150 23 151 24 152 25 153 26 154 27 155 28 156 29 157 30 158 31 159 56 184 57 185 58 186 59 187 60 188 61 189 62 190 63 191 80 208 81 209 82 210 83 211 84 212 85 213 86 214 87 215 88 216 89 217 90 218 91 219 92 220 93 221 94 222 95 223
+% EndAllowedCPUs

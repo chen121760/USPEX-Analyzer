@@ -1,4 +1,4 @@
-import { normalizeColumnName } from './headerUtils';
+import { normalizeColumnName, tokenizeDataRow } from './headerUtils';
 /**
  * Master parser index.
  *
@@ -348,9 +348,19 @@ export async function parseAllFiles(
 
   // Individuals
   let individualsResult: IndividualsParseResult | null = null;
-  const indContent = fileContents.get('individuals');
+  const extendedIndividuals = fileContents.get('individuals_extended');
+  const indContent = fileContents.get('individuals') ?? extendedIndividuals ?? fileContents.get('individuals_all');
   if (indContent) {
     individualsResult = parseIndividuals(indContent);
+    if (extendedIndividuals && extendedIndividuals !== indContent) {
+      const extended = new Map(parseIndividuals(extendedIndividuals).data.map(row => [row.id, row]));
+      for (const row of individualsResult.data) {
+        const details = extended.get(row.id);
+        if (!details || row.composition.join(',') !== details.composition.join(',')) continue;
+        row.density = details.density;
+        row.extras = { ...row.extras, ...details.extras };
+      }
+    }
     await reportFile('individuals');
   }
 
@@ -493,6 +503,8 @@ export async function parseAllFiles(
     optimizationType = 'multi';
   }
 
+  if (paretoResult?.objectives) optimizationType = 'multi';
+
   let uspexSelection: UspexSelection | undefined;
   if (compositionMode === 'varcomp' && hasHullSource) {
     uspexSelection = { source: 'extended_convex_hull', ids: retainedHullIds };
@@ -508,6 +520,7 @@ export async function parseAllFiles(
   }
 
   const fixedObjectiveFitness = (id: number, individual?: ParsedIndividual): number => {
+    if (individual && Number.isFinite(individual.extras.opt_property)) return individual.extras.opt_property;
     if (individual && individualsResult && hasIndividualsFitnessColumn(individualsResult)
       && Number.isFinite(individual.indFitness)) return individual.indFitness;
     return retainedFixedFitness.get(id) ?? Number.NaN;
@@ -647,7 +660,7 @@ export async function parseAllFiles(
 
     // Build dynamic extraProps from second objective values and 2D fields
     const extraProps: Record<string, number> = {};
-    if (secondObjectiveName) {
+    if (secondObjectiveName && !paretoResult?.objectives) {
       if (ind !== undefined) {
         // Individuals parser only detects ML_* columns as second objective.
         // If the global secondObjectiveName comes from Pareto (e.g. Property_X),
@@ -782,7 +795,7 @@ export async function parseAllFiles(
         paretoFront: pareto?.paretoFront ?? -1,
         extraProps: (() => {
           const ep: Record<string, number> = {};
-          if (secondObjectiveName) {
+          if (secondObjectiveName && !paretoResult?.objectives) {
             // Same fallback logic as Step 3: if Individuals didn't recognise
             // the column as ML_* it stored the value in extras instead.
             ep[`${secondObjectiveName}-Individuals`] =
@@ -893,6 +906,40 @@ export async function parseAllFiles(
     );
   }
 
+  if (fileContents.has('best_clusters') || fileContents.has('magic_clusters')) {
+    const byId = new Map(structures.map(s => [s.id, s]));
+    for (const type of ['best_clusters', 'magic_clusters'] as const) {
+      const lines = (fileContents.get(type) ?? '').split('\n');
+      const header = lines.findIndex(line => /^Composition\s+Best_ID\b/.test(line.trim()));
+      if (header < 0) continue;
+      const missingColumn = lines[header].trim().split(/\s+/).indexOf('Missing');
+      for (const line of lines.slice(header + 1)) {
+        const fields = tokenizeDataRow(line);
+        const structure = byId.get(Number(fields[1]));
+        const energy = Number(fields[2]);
+        if (!structure || !Number.isFinite(energy)) continue;
+        const second = Number(fields[3]?.replace(/\*$/, ''));
+        structure.clusterResult = {
+          composition: fields[0], energy, secondDifference: Number.isFinite(second) ? second : undefined,
+          incomplete: fields[3]?.endsWith('*') ?? false, missing: fields.slice(missingColumn).join(' '),
+          magic: type === 'magic_clusters',
+        };
+      }
+    }
+  }
+
+  if (paretoResult?.representatives && paretoResult.objectives) {
+    for (const structure of structures) {
+      const representative = paretoResult.representatives.get(structure.id);
+      if (!representative) continue;
+      structure.paretoFront = representative.front;
+      structure.extraProps ??= {};
+      for (const [i, label] of paretoResult.objectives.entries()) {
+        structure.extraProps[label + '-Pareto_ranking'] = representative.values[i];
+      }
+    }
+  }
+
   // ---- Step 4: Build system info ----
 
   await report({ stage: 'loadStage.finalizing', progress: FINALIZE_START, count: structures.length });
@@ -925,6 +972,9 @@ export async function parseAllFiles(
     },
     systemType,
     optimizationType,
+    paretoObjectives: paretoResult?.objectives,
+    paretoSourceGeneration: paretoResult?.sourceGeneration,
+    paretoRevision: paretoResult?.revision,
     compositionMode,
     secondObjectiveName,
     totalStructures: structures.length,

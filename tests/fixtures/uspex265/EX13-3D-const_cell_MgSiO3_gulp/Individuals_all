@@ -1,0 +1,7 @@
+generation   number      energy   energy_per_atom   num_atoms_all           expected_origin                    origin   parents
+         1        1   -271.3271          -13.5664      [4, 4, 12]   RandSymFirstGenParallel   RandSymFirstGenParallel        []
+         1        2   -271.0407          -13.5520      [4, 4, 12]   RandSymFirstGenParallel   RandSymFirstGenParallel        []
+         1        3   -270.4242          -13.5212      [4, 4, 12]   RandSymFirstGenParallel   RandSymFirstGenParallel        []
+         4      118   -272.3470          -13.6174      [4, 4, 12]                  Heredity                  Heredity  [65, 46]
+         9      265   -274.4290          -13.7215      [4, 4, 12]                  Heredity                  Heredity [216, 232]
+        13      362   -272.4838          -13.6242      [4, 4, 12]           RandSymParallel           RandSymParallel        []

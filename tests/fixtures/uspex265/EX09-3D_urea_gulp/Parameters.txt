@@ -1,0 +1,51 @@
+PARAMETERS EVOLUTIONARY ALGORITHM
+******************************************
+*      TYPE OF RUN AND SYSTEM            *
+******************************************
+USPEX : calculationMethod (USPEX, VCNEB, META)
+310   : calculationType (dimension: 0-3; molecule: 0/1; varcomp: 0/1)
+1     : AutoFrac
+
+% optType
+1
+% EndOptType
+
+% numSpecies
+2
+% EndNumSpecies
+
+% atomType
+C O N H
+% EndAtomType
+******************************************
+*               POPULATION               *
+******************************************
+16    : populationSize 
+16    : initialPopSize 
+10    : numGenerations 
+10    : stopCrit 
+1     : reoptOld 
+****************************************
+*             CONSTRAINTS              *
+****************************************
+% Latticevalues
+410
+% Endvalues
+
+% MolCenters
+4.1
+% EndMol
+*****************************************
+*   DETAILS OF AB INITIO CALCULATIONS   * 
+*****************************************
+% abinitioCode 
+3 3 3
+% ENDabinit
+
+4    : numParallelCalcs
+1     : coresPerJob
+-1     : whichCluster
+
+5   : sleepSeconds
+
+0.12  : toleranceFing (Be careful, only for this system!)
