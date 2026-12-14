@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './modules/ConvexHull/decomposition.css';
 
 /* ---- Custom CSS Variables ---- */
 :root {

@@ -1,3 +1,4 @@
+import { DecompositionContext, highlightMixture } from './decompositionOverlay';
 import { createContext, useContext } from 'react';
 import type { PlotData, PlotTrace } from '@/charts/shared/plotTypes';
 import { ChartFilter } from '@/modules/Filter/ChartFilter';
@@ -25,5 +26,5 @@ export function useHullFilter(source: PlotData) {
     return result;
   }) : source;
   const panel = filter && <ChartFilter page="hull" matched={[...ids].filter(id => filter.matches.has(id)).length} total={ids.size} />;
-  return { traces, keep, panel };
+  return { traces: highlightMixture(traces, useContext(DecompositionContext)), keep, panel };
 }

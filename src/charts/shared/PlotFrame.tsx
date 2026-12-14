@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { PointInspection } from './pointInspection';
+import { escapeHtml } from '@/utils/htmlText';
+import { useContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import * as echarts from 'echarts';
 import 'echarts-gl';
 import { adaptToECharts } from './echartsAdapter';
@@ -31,6 +33,9 @@ export function PlotFrame({
   revision,
   style,
 }: PlotFrameProps) {
+  const inspection = useContext(PointInspection);
+  const inspectionRef = useRef(inspection);
+  inspectionRef.current = inspection;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const hoverLockRef = useRef<HTMLDivElement | null>(null);
@@ -58,7 +63,21 @@ export function PlotFrame({
 
   const measuredFrame = frameSize;
   const adapted = useMemo(
-    () => adaptToECharts(data, layout, config, measuredFrame),
+    () => {
+      const chart = adaptToECharts(data, layout, config, measuredFrame);
+      const tip = chart.option.tooltip;
+      if (inspectionRef.current && isRecord(tip) && typeof tip.formatter === 'function') {
+        const format = tip.formatter;
+        tip.formatter = (params: unknown) => {
+          const text = format(params);
+          const id = isRecord(params) && isRecord(params.data) ? coerceStructureId(params.data.customdata) : null;
+          if (id === null) return text;
+          const extra = inspectionRef.current?.preview(id) ?? [];
+          return [text, ...extra.map(escapeHtml)].filter(Boolean).join('<br>');
+        };
+      }
+      return chart;
+    },
     [config, data, layout, revision, measuredFrame],
   );
   const adaptedRef = useRef(adapted);
@@ -85,10 +104,28 @@ export function PlotFrame({
     chart.setOption(adaptedRef.current.option, { notMerge: true, lazyUpdate: false });
     callbacksRef.current.onInitialized?.(adaptedRef.current.option, chart);
 
+    // The first click may resize the plot when the guide was closed. Keep
+    // its original ID so a double click still opens the intended structure.
+    let firstPoint: number | null = null;
+    let pointClick = false;
+    const beginClick = (event: MouseEvent) => {
+      pointClick = false;
+      if (event.detail !== 2) firstPoint = null;
+    };
+    const handleDoubleClick = () => {
+      if (firstPoint !== null) inspectionRef.current?.open(firstPoint);
+      firstPoint = null;
+    };
     const handleClick = (params: unknown) => {
       const record = isRecord(params) ? params : {};
       const datum = isRecord(record.data) ? record.data : {};
       const structureId = coerceStructureId(datum.customdata);
+      if (structureId !== null && inspectionRef.current) {
+        pointClick = true;
+        const event = isRecord(record.event) ? record.event.event : null;
+        if (isRecord(event) && event.detail === 2 && firstPoint !== null) return;
+        firstPoint = structureId;
+      }
       if (structureId !== null) callbacksRef.current.onStructureClick?.(structureId);
 
       callbacksRef.current.onClick?.({
@@ -192,6 +229,15 @@ export function PlotFrame({
       if (hovered3D) positionLock(hovered3D.record, hovered3D.datum);
     });
     chart.on('click', handleClick);
+    host.addEventListener('click', beginClick, true);
+    host.addEventListener('dblclick', handleDoubleClick);
+    chart.getZr().on('click', event => {
+      if (!inspectionRef.current || event.target || event.event?.detail === 2) return;
+      // The chart-level series listener can run after ZRender's click.
+      queueMicrotask(() => {
+        if (!pointClick && !chart.isDisposed()) inspectionRef.current?.clear();
+      });
+    });
     chart.on('datazoom', handleDataZoom);
     chart.on('restore', handleRestore);
     chart.on('legendselectchanged', handleLegend);
@@ -212,6 +258,8 @@ export function PlotFrame({
     if (host.parentElement) resizeObserver?.observe(host.parentElement);
 
     return () => {
+      host.removeEventListener('click', beginClick, true);
+      host.removeEventListener('dblclick', handleDoubleClick);
       resizeObserver?.disconnect();
       hideHoverLock();
       chart.dispose();

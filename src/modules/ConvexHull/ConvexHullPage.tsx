@@ -1,3 +1,4 @@
+import { DecompositionView } from './DecompositionView';
 import { useChartFilter } from '@/modules/Filter/ChartFilter';
 import { matchesActiveFilter } from '@/modules/Filter/filterLogic';
 import { HullFilterContext } from './useHullFilter';
@@ -156,19 +157,21 @@ export function ConvexHullPage() {
       )}
       <HullFilterContext.Provider value={{ mode, matches }}>
       <HullMetricContext.Provider value={metricInfo}>
-      {compositionMode === 'fixed' ? (
+      <DecompositionView key={projectId} structures={structures} info={systemInfo}>
+      {select => compositionMode === 'fixed' ? (
         <EnergyRankingChart structures={structures} systemInfo={systemInfo} />
       ) : systemType === 'ternary' ? (
         viewMode === '2d' ? (
-          <TernaryHullPlot key={`${projectId}-${metric}`} structures={chartStructures} systemInfo={systemInfo} fitnessLimit={fitnessLimit} onFitnessLimitChange={onFitnessLimitChange} />
+          <TernaryHullPlot key={`${projectId}-${metric}`} onStructureClick={select} structures={chartStructures} systemInfo={systemInfo} fitnessLimit={fitnessLimit} onFitnessLimitChange={onFitnessLimitChange} />
         ) : (
-          <TernaryHullPlot3D key={`${projectId}-${metric}`} structures={chartStructures} systemInfo={systemInfo} fitnessLimit={fitnessLimit} onFitnessLimitChange={onFitnessLimitChange} />
+          <TernaryHullPlot3D key={`${projectId}-${metric}`} onStructureClick={select} structures={chartStructures} systemInfo={systemInfo} fitnessLimit={fitnessLimit} onFitnessLimitChange={onFitnessLimitChange} />
         )
       ) : systemType === 'quaternary' ? (
-        <QuaternaryHullPlot3D key={`${projectId}-${metric}`} structures={chartStructures} systemInfo={systemInfo} />
+        <QuaternaryHullPlot3D key={`${projectId}-${metric}`} onStructureClick={select} structures={chartStructures} systemInfo={systemInfo} />
       ) : (
-        <BinaryHullPlot key={`${projectId}-${metric}`} structures={chartStructures} systemInfo={systemInfo} />
+        <BinaryHullPlot key={`${projectId}-${metric}`} onStructureClick={select} structures={chartStructures} systemInfo={systemInfo} />
       )}
+      </DecompositionView>
       </HullMetricContext.Provider>
       </HullFilterContext.Provider>
     </div>

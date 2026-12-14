@@ -1,4 +1,4 @@
-# USPEX Analyzer —— v1.5.5
+# USPEX Analyzer —— v1.6.0
 
 A browser-based analysis tool for USPEX crystal structure prediction outputs. Supports 3D bulk, 2D structure search, and variable/fixed-composition calculations. **Supports USPEX 10.5/10.6, 25, and 26.5** — the tool auto-detects your data format and adapts file requirements accordingly. Upload your USPEX output files and interactively explore, visualize, filter, and export your results — all without installing anything.
 
@@ -19,6 +19,14 @@ A browser-based analysis tool for USPEX crystal structure prediction outputs. Su
 - Import two- and three-objective Pareto rankings from `Pareto_ranking` or `pareto.tsv`. The 2D and 3D plots use the objective names, units, optimization directions, and global front numbers from the file.
 - Import extended structure properties and variable-composition cluster results, including `002` searches. Cluster records are linked by structure ID.
 - Tested with [samples from 13 official examples and five-generation dual- and triple-objective MatterSim runs](tests/fixtures/uspex265/README.md).
+
+## What's New in v1.6.0
+
+In **Convex Hull** or **Hull Workshop**, hover over a point to preview its reaction. Click to pin the analysis and highlight visible competitors. Double-click a point to open the crystal viewer. Click blank plot space or press Esc to restore the previous view.
+
+The solver minimizes enthalpy at conserved elemental composition over all eligible structures in the project or visible workshop groups. Filters do not change this set. Results use meV/atom, even for block-based diagrams. Percentages are atom fractions. Reaction coefficients refer to reduced formula units.
+
+For an on-hull structure, the stability margin is the cost of replacing it with the best available alternative. Select **Exclude all phases of this composition** to remove polymorphs from that comparison. An unavailable reaction means the data cannot establish a balanced alternative. The calculation preserves original USPEX Fitness and can differ from it when the reference sets differ.
 
 ## What's New in v1.5.5
 

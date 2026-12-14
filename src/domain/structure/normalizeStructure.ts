@@ -122,6 +122,7 @@ export function normalizeStructure(structure: StructureLike): Structure {
     isUserAdded: structure.isUserAdded ?? false,
     notes: structure.notes ?? '',
 
+    groupId: structure.groupId,
     groupName: structure.groupName,
     groupColor: structure.groupColor,
 
