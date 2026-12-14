@@ -148,6 +148,7 @@ export interface Structure {
   notes: string;
 
   // --- Workshop group (set by HullWorkshop when merging multi-group data) ---
+  groupId?: string;
   groupName?: string;
   groupColor?: string;
 

@@ -1,3 +1,4 @@
+import { DetailDrawer } from './detailDrawer';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +26,7 @@ export function AppShell() {
   const setDesktopGuideOpen = useLayoutStore((s) => s.setHintPanelOpen);
   const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 1120px)').matches);
   const [narrowGuideOpen, setNarrowGuideOpen] = useState(false);
+  const [closeDetail, setCloseDetail] = useState<(() => void) | null>(null);
   const hintPanelOpen = narrow ? narrowGuideOpen : desktopGuideOpen;
   const setHintPanelOpen = narrow ? setNarrowGuideOpen : setDesktopGuideOpen;
   const viewerStructureId = useUIStore((s) => s.viewerStructureId);
@@ -93,17 +95,20 @@ export function AppShell() {
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <Sidebar onClose={() => menuRef.current?.close()} />
       </dialog>
-      <div className={`main-area ${hintPanelOpen ? 'guide-open' : ''}`}>
-        <Header guideOpen={hintPanelOpen} onToggleGuide={() => setHintPanelOpen(!hintPanelOpen)}
+      <div className={`main-area ${hintPanelOpen || closeDetail ? 'guide-open' : ''}`}>
+        <Header guideOpen={!closeDetail && hintPanelOpen} onToggleGuide={() => {
+            closeDetail?.();
+            setHintPanelOpen(closeDetail ? true : !hintPanelOpen);
+          }}
           menuOpen={menuOpen} onOpenMenu={() => {
             menuRef.current?.showModal();
             setMenuOpen(true);
           }} />
         <main className="content" tabIndex={-1}>
-          <Outlet />
+          <DetailDrawer.Provider value={setCloseDetail}><Outlet /></DetailDrawer.Provider>
         </main>
       </div>
-      <HintDrawer open={hintPanelOpen} onClose={() => setHintPanelOpen(false)} />
+      <HintDrawer open={hintPanelOpen && !closeDetail} onClose={() => setHintPanelOpen(false)} />
       {viewerStructureId !== null && (
         <Suspense fallback={<StructureViewerFallback onClose={closeViewer} />}>
           <StructureViewerModal />

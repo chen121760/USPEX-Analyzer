@@ -1,3 +1,4 @@
+import { DecompositionView } from '../ConvexHull/DecompositionView';
 import { hasWorkshopSelection, selectWorkshopStructures, hullDisplayStructures, workshopEligibleGroups } from '@/domain/hull/displayMetric';
 import { HullMetricContext } from '@/modules/ConvexHull/HullMetricContext';
 import { prepareWorkshopGroups, remapWorkshopStructure, workshopJsonImportSource } from '@/domain/hull/workshopCompatibility';
@@ -89,7 +90,7 @@ export function HullWorkshopPage() {
     let seq = 0;
     for (const g of visibleGroups) {
       for (const s of g.structures) {
-        result.push({ ...remapWorkshopStructure(s, g.systemInfo, mergedSystemInfo!), groupName: g.name, groupColor: g.color, _mergeSeq: seq++ });
+        result.push({ ...remapWorkshopStructure(s, g.systemInfo, mergedSystemInfo!), groupId: g.id, groupName: g.name, groupColor: g.color, _mergeSeq: seq++ });
       }
     }
     return result;
@@ -316,7 +317,7 @@ export function HullWorkshopPage() {
   );
 
   /* ── Chart rendering ── */
-  const renderChart = () => {
+  const renderChart = (select?: (s: Structure) => void) => {
     if (!hullResult || !mergedSystemInfo) return null;
 
     const processed = hullDisplayStructures(hullResult.structures, 'reconstructed');
@@ -329,7 +330,7 @@ export function HullWorkshopPage() {
           systemInfo={mergedSystemInfo}
           showExport={false}
           showTags={false}
-          onStructureClick={handleStructureClick}
+          onStructureClick={select ?? handleStructureClick}
         />
       );
     }
@@ -342,7 +343,7 @@ export function HullWorkshopPage() {
           showTags={false}
           showFooter={false}
           oldHullEdges={hullResult.oldHullEdges}
-          onStructureClick={handleStructureClick}
+          onStructureClick={select ?? handleStructureClick}
         />
       );
     }
@@ -361,7 +362,7 @@ export function HullWorkshopPage() {
         showTags={false}
         showFooter={false}
         oldHullLine={hullResult.oldHullLine}
-        onStructureClick={handleStructureClick}
+        onStructureClick={select ?? handleStructureClick}
       />
     );
   };
@@ -414,7 +415,9 @@ export function HullWorkshopPage() {
           <div role="status" style={{ marginBottom: 12, fontSize: 13, color: 'var(--color-warning)' }}>{sourceNotice}</div>}
         <HullMetricContext.Provider value={{ name: 'Ed (Recons)', unit: mergedSystemInfo?.referenceInfo?.unit
           ?? (mergedSystemInfo?.compositionMode === 'varcomp' && mergedSystemInfo?.compositionBasis?.length ? 'eV/block' : 'eV/atom') }}>
-          {renderChart()}
+          {hullResult && mergedSystemInfo && <DecompositionView workshop structures={hullResult.structures} info={mergedSystemInfo}>
+            {renderChart}
+          </DecompositionView>}
         </HullMetricContext.Provider>
       </WorkshopContent>
 

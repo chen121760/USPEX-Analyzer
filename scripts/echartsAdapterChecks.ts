@@ -468,8 +468,13 @@ check('chart text inherits the app font family',
   record(fontProbe.textStyle).fontFamily === CHART_FONT.family
   && record(record(fontProbe.title).textStyle).fontFamily === CHART_FONT.family
   && record(record(records(fontProbe.xAxis)[0]).nameTextStyle).fontFamily === CHART_FONT.family);
-check('no chart text is forced to a serif family',
-  !JSON.stringify(fontProbe).includes('Times New Roman'));
+const defaultFamilies = new Set<string>();
+JSON.stringify(fontProbe, (key, value) => {
+  if (key === 'fontFamily') defaultFamilies.add(value);
+  return value;
+});
+check('all default chart text uses the configured family',
+  defaultFamilies.size === 1 && defaultFamilies.has(CHART_FONT.family));
 check('a Plotly font family on the element still wins',
   record(record(adaptToECharts([{ type: 'scatter', mode: 'markers', x: [0], y: [0] }], {
     title: { text: 'T', font: { size: 15, family: 'Georgia, serif' } },
